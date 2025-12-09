@@ -18,7 +18,7 @@
     "status" : "COMPLETED",
     "isBlocked" : false,
     "daysUntilDue" : 0,
-    "overdueBy" : 4,
+    "overdueBy" : 5,
     "openTickets" : [ ],
     "closedTickets" : [ 1 ],
     "completionPercentage" : 1.0,
