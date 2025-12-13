@@ -1,6 +1,11 @@
 package tickets;
 
-import tickets.attributes.*;
+import tickets.attributes.BusinessPriority;
+import tickets.attributes.BusinessValue;
+import tickets.attributes.CustomerDemand;
+import tickets.attributes.ExpertiseArea;
+
+import java.time.LocalDate;
 
 public final class FeatureRequest extends Ticket {
     private BusinessValue businessValue;
@@ -11,12 +16,12 @@ public final class FeatureRequest extends Ticket {
         private BusinessValue businessValue;
         private CustomerDemand customerDemand;
 
-        FeatureRequestBuilder(final int id, final String type, final String title,
-                              final BusinessPriority businessPriority, final Status status,
-                              final ExpertiseArea expertiseArea, final String reportedBy,
-                              final BusinessValue businessValue,
-                              final CustomerDemand customerDemand) {
-            super(id, type, title, businessPriority, status, expertiseArea, reportedBy);
+        public FeatureRequestBuilder(final int id, final String type, final String title,
+                                     final BusinessPriority businessPriority,
+                                     final ExpertiseArea expertiseArea, final String reportedBy,
+                                     final LocalDate createdAt, final BusinessValue businessValue,
+                                     final CustomerDemand customerDemand) {
+            super(id, type, title, businessPriority, expertiseArea, reportedBy, createdAt);
             this.businessValue = businessValue;
             this.customerDemand = customerDemand;
         }
@@ -32,9 +37,12 @@ public final class FeatureRequest extends Ticket {
         this.type = builder.type;
         this.title = builder.title;
         this.businessPriority = builder.businessPriority;
-        this.status = builder.status;
+        if (builder.status != null) {
+            this.status = builder.status;
+        }
         this.expertiseArea = builder.expertiseArea;
         this.reportedBy = builder.reportedBy;
+        this.createdAt = builder.createdAt;
         this.businessValue = builder.businessValue;
         this.customerDemand = builder.customerDemand;
     }

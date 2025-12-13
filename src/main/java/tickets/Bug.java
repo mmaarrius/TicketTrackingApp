@@ -2,7 +2,12 @@ package tickets;
 
 import lombok.Getter;
 import lombok.Setter;
-import tickets.attributes.*;
+import tickets.attributes.ExpertiseArea;
+import tickets.attributes.Severity;
+import tickets.attributes.Frequency;
+import tickets.attributes.BusinessPriority;
+
+import java.time.LocalDate;
 
 @Setter
 @Getter
@@ -28,11 +33,12 @@ public final class Bug extends Ticket {
         private int errorCode = 0;
 
         public BugBuilder(final int id, final String type, final String title,
-                          final BusinessPriority businessPriority, final Status status,
+                          final BusinessPriority businessPriority,
                           final ExpertiseArea expertiseArea, final String reportedBy,
+                          final LocalDate createdAt,
                           final String expectedBehavior, final String actualBehavior,
                           final Frequency frequency, final Severity severity) {
-            super(id, type, title, businessPriority, status, expertiseArea, reportedBy);
+            super(id, type, title, businessPriority, expertiseArea, reportedBy, createdAt);
             this.expectedBehavior = expectedBehavior;
             this.actualBehavior = actualBehavior;
             this.frequency = frequency;
@@ -70,9 +76,12 @@ public final class Bug extends Ticket {
         this.type = builder.type;
         this.title = builder.title;
         this.businessPriority = builder.businessPriority;
-        this.status = builder.status;
+        if (builder.status != null) {
+            this.status = builder.status;
+        }
         this.expertiseArea = builder.expertiseArea;
         this.reportedBy = builder.reportedBy;
+        this.createdAt = builder.createdAt;
         this.expectedBehavior = builder.expectedBehavior;
         this.actualBehavior = builder.actualBehavior;
         this.frequency = builder.frequency;

@@ -1,0 +1,36 @@
+package users.behaviors;
+
+import users.Reporter;
+import fileio.CommandInput;
+import simulation.TicketTrackingSim;
+import tickets.Ticket;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class ReporterStrategy implements Strategy {
+    @Override
+    public List<Ticket> getVisibleTickets(final TicketTrackingSim sim, final CommandInput input) {
+        Reporter reporter = (Reporter) sim.findUserByName(input.getUsername());
+        if (reporter == null) {
+            return null;
+        }
+
+        List<Integer> reporterTickets = reporter.getReportedTickets();
+        if (reporterTickets == null) {
+            return null;
+        }
+
+        List<Ticket> viewTickets = new ArrayList<>();
+        for (int ticketId : reporterTickets) {
+            Ticket ticket = sim.findTicketById(ticketId);
+            if (ticket != null
+                    && ticket.getReportedBy() != null
+                    && !ticket.getReportedBy().isEmpty()) {
+                viewTickets.add(ticket);
+            }
+        }
+
+        return viewTickets;
+    }
+}

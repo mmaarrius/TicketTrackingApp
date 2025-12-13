@@ -5,7 +5,8 @@ import lombok.Setter;
 import tickets.attributes.BusinessPriority;
 import tickets.attributes.BusinessValue;
 import tickets.attributes.ExpertiseArea;
-import tickets.attributes.Status;
+
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -29,10 +30,11 @@ public final class UIFeedback extends Ticket {
         private String suggestedFix = null;
 
         public UIFeedbackBuilder(final int id, final String type, final String title,
-                                 final BusinessPriority businessPriority, final Status status,
+                                 final BusinessPriority businessPriority,
                                  final ExpertiseArea expertiseArea, final String reportedBy,
+                                 final LocalDate createdAt,
                                  final BusinessValue businessValue, final int usabilityScore) {
-            super(id, type, title, businessPriority, status, expertiseArea, reportedBy);
+            super(id, type, title, businessPriority, expertiseArea, reportedBy, createdAt);
             this.businessValue = businessValue;
             this.usabilityScore = usabilityScore;
         }
@@ -42,7 +44,7 @@ public final class UIFeedback extends Ticket {
          * @param id
          * @return the modified builder
          */
-        public UIFeedbackBuilder uiElementId(String id) {
+        public UIFeedbackBuilder uiElementId(final String id) {
             this.uiElementId = id;
             return this;
         }
@@ -52,16 +54,21 @@ public final class UIFeedback extends Ticket {
          * @param scrUrl
          * @return the modified builder
          */
-        public UIFeedbackBuilder screenshotUrl(String scrUrl) {
+        public UIFeedbackBuilder screenshotUrl(final String scrUrl) {
             this.screenshotUrl = scrUrl;
             return this;
         }
 
-        public UIFeedbackBuilder suggestedFix(String suggestedFix) {
-            this.suggestedFix = suggestedFix;
+        /**
+         * Set the improving tip get from a user.
+         * @param fix
+         * @return
+         */
+        public UIFeedbackBuilder suggestedFix(final String fix) {
+            this.suggestedFix = fix;
             return this;
         }
-
+        @Override
         public UIFeedback build() {
             return new UIFeedback(this);
         }
@@ -72,9 +79,12 @@ public final class UIFeedback extends Ticket {
         this.type = builder.type;
         this.title = builder.title;
         this.businessPriority = builder.businessPriority;
-        this.status = builder.status;
+        if (builder.status != null) {
+            this.status = builder.status;
+        }
         this.expertiseArea = builder.expertiseArea;
         this.reportedBy = builder.reportedBy;
+        this.createdAt = builder.createdAt;
         this.businessValue = builder.businessValue;
         this.usabilityScore = builder.usabilityScore;
     }

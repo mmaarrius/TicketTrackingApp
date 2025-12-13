@@ -1,15 +1,11 @@
 package fileio;
 
-import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import lombok.Data;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -19,6 +15,18 @@ public class CommandsLoader {
 
     public CommandsLoader(final String filePath) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
-        commands = mapper.readValue(new File(filePath), new TypeReference<>() {});
+        try {
+            List<CommandInput> loaded = mapper.readValue(
+                    new File(filePath),
+                    new TypeReference<List<CommandInput>>() { }
+            );
+
+            this.commands = new ArrayList<>(loaded);
+        } catch (IOException e) {
+            System.err.println("Error loading commands from: " + filePath);
+            System.err.println("File exists: " + new File(filePath).exists());
+            e.printStackTrace();
+            throw e;
+        }
     }
 }

@@ -21,7 +21,7 @@ public class UsersLoader {
         }
 
         // The input file is a JSON array of users, so read it as a List<UserInput>
-        List<UserInput> loaded = mapper.readValue(file, new TypeReference<>() {});
+        List<UserInput> loaded = mapper.readValue(file, new TypeReference<>() { });
         this.users = new ArrayList<>(loaded);
     }
 }

@@ -4,6 +4,8 @@ import tickets.attributes.BusinessPriority;
 import tickets.attributes.ExpertiseArea;
 import tickets.attributes.Status;
 
+import java.time.LocalDate;
+
 public abstract class TicketBuilder<T extends Ticket, B extends TicketBuilder<T, B>> {
     /* mandatory */
     protected int id;
@@ -13,20 +15,22 @@ public abstract class TicketBuilder<T extends Ticket, B extends TicketBuilder<T,
     protected Status status;
     protected ExpertiseArea expertiseArea;
     protected String reportedBy;
+    protected LocalDate createdAt;
 
     /* optional fields */
     protected String description = null;
 
     protected TicketBuilder(final int id, final String type, final String title,
-                            final BusinessPriority businessPriority, final Status status,
-                            final ExpertiseArea expertiseArea, final String reportedBy) {
+                            final BusinessPriority businessPriority,
+                            final ExpertiseArea expertiseArea, final String reportedBy,
+                            final LocalDate createdAt) {
         this.id = id;
         this.type = type;
         this.title = title;
         this.businessPriority = businessPriority;
-        this.status = status;
         this.expertiseArea = expertiseArea;
         this.reportedBy = reportedBy;
+        this.createdAt = createdAt;
     }
 
     /**

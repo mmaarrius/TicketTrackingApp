@@ -1,12 +1,8 @@
 package fileio;
 
-import Users.Role;
-import Users.Seniority;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import lombok.Data;
-import lombok.Getter;
 import lombok.NoArgsConstructor;
-import tickets.attributes.ExpertiseArea;
 
 import java.util.List;
 

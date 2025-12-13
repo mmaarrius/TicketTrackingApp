@@ -1,8 +1,13 @@
 package main;
 
+import factories.CommandFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import fileio.CommandInput;
+import fileio.CommandsLoader;
+import fileio.UsersLoader;
+import simulation.TicketTrackingSim;
 
 import java.io.File;
 import java.io.IOException;
@@ -14,13 +19,9 @@ import java.util.List;
  * generates outputs, and writes them to a file
  */
 public class App {
-    private App() {
-    }
+    private static final String inputUserFile = "input/database/users.json";
 
-    private static final String INPUT_USERS_FIELD = "input/database/users.json";
-
-    private static final ObjectWriter WRITER =
-            new ObjectMapper().writer().withDefaultPrettyPrinter();
+    private static final ObjectWriter writer = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
     /**
      * Runs the application: reads commands from an input file,
@@ -29,9 +30,8 @@ public class App {
      * @param inputPath path to the input file containing commands
      * @param outputPath path to the file where results should be written
      */
-    public static void run(final String inputPath, final String outputPath) {
-        // feel free to change this if needed
-        // however keep 'outputs' variable name to be used for writing
+    public static void run(String inputPath, String outputPath) throws IOException {
+        // feel free to change this if needed (however keep 'outputs' variable name to be used for writing)
         List<ObjectNode> outputs = new ArrayList<>();
 
         /*
@@ -42,7 +42,36 @@ public class App {
             jackson library, available here: https://www.baeldung.com/jackson-annotations
         */
 
+        UsersLoader usersLoader;
+        CommandsLoader commandsLoader;
+
+        try {
+            usersLoader = new UsersLoader(inputUserFile);
+        } catch (IOException e) {
+            System.out.println("Users loading failed!");
+            return;
+        }
+
+        try {
+            commandsLoader = new CommandsLoader(inputPath);
+        } catch (IOException e) {
+            System.out.println("Commands loading failed!");
+            return;
+        }
+
+        TicketTrackingSim sim = new TicketTrackingSim(usersLoader.getUsers());
+        CommandFactory cmdFactory = new CommandFactory();
+
+        sim.setStartTime(commandsLoader.getCommands().getFirst().getTimestamp());
         // TODO 2: process commands.
+        ObjectNode cmdOutput = new ObjectMapper().createObjectNode();
+        for (CommandInput cmdInput : commandsLoader.getCommands()) {
+            sim.updateTime(cmdInput.getTimestamp());
+            cmdOutput = cmdFactory.create(cmdInput.getCommand()).execute(sim, cmdInput);
+            if (cmdOutput != null) {
+                outputs.add(cmdOutput);
+            }
+        }
 
         // TODO 3: create objectnodes for output, add them to outputs list.
 
@@ -50,7 +79,7 @@ public class App {
         try {
             File outputFile = new File(outputPath);
             outputFile.getParentFile().mkdirs();
-            WRITER.withDefaultPrettyPrinter().writeValue(outputFile, outputs);
+            writer.withDefaultPrettyPrinter().writeValue(outputFile, outputs);
         } catch (IOException e) {
             System.out.println("error writing to output file: " + e.getMessage());
         }
