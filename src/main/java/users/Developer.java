@@ -1,10 +1,11 @@
 package users;
 
 import tickets.attributes.ExpertiseArea;
+import users.behaviors.DeveloperStrategy;
 
 public final class Developer extends User {
-    private String hireDate;
-    private ExpertiseArea expertiseArea;
+    private final String hireDate;
+    private final ExpertiseArea expertiseArea;
     private Seniority seniority;
 
     public Developer(final String username, final String email, final Role role,
@@ -14,5 +15,6 @@ public final class Developer extends User {
         this.hireDate = hireDate;
         this.expertiseArea = expertiseArea;
         this.seniority = seniority;
+        userStrategy = new DeveloperStrategy();
     }
 }

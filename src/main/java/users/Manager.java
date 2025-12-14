@@ -1,12 +1,14 @@
 package users;
 
-import users.behaviors.ManagerStrategy;
 
+import users.behaviors.ManagerStrategy;
+import java.util.ArrayList;
 import java.util.List;
 
 public final class Manager extends User {
     private String hireDate;
     private List<String> subordinates;
+    private List<Integer> milestones;
 
 
     public Manager(final String username, final String email, final Role role,
@@ -15,5 +17,6 @@ public final class Manager extends User {
         this.hireDate = hireDate;
         this.subordinates = subordinates;
         userStrategy = new ManagerStrategy();
+        milestones = new ArrayList<>();
     }
 }

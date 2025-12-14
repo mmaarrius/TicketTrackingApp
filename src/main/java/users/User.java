@@ -1,5 +1,6 @@
 package users;
 
+import simulation.Milestone;
 import users.behaviors.Strategy;
 import fileio.CommandInput;
 import lombok.Getter;
@@ -15,7 +16,7 @@ public abstract class User {
     protected Role role;
     protected Strategy userStrategy;
 
-    User(final String username, final String email, final Role role) {
+    public User(final String username, final String email, final Role role) {
         this.username = username;
         this.email = email;
         this.role = role;
@@ -29,5 +30,14 @@ public abstract class User {
      */
     public List<Ticket> viewTickets(final TicketTrackingSim simulation, final CommandInput input) {
         return userStrategy.getVisibleTickets(simulation, input);
+    }
+
+    /**
+     * Every user can view specific milestones.
+     * @param simulation
+     * @return the tickets
+     */
+    public List<Milestone> viewMilestones(final TicketTrackingSim simulation) {
+        return userStrategy.getVisibleMilestones(simulation, this);
     }
 }

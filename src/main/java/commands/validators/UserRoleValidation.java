@@ -9,7 +9,7 @@ import java.util.List;
 public final class UserRoleValidation extends CommandValidator {
     private List<Role> allowedUsers;
 
-    public UserRoleValidation(List<Role> allowedUsers) {
+    public UserRoleValidation(final List<Role> allowedUsers) {
         this.allowedUsers = allowedUsers;
     }
 

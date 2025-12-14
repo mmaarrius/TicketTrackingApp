@@ -1,11 +1,7 @@
 package factories;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import commands.Command;
-import commands.ViewTicketsCmd;
-import commands.ReportTicketCmd;
-import commands.DefaultCmd;
-import commands.LostInvestorsCmd;
+import commands.*;
 
 public final class CommandFactory implements Factory<String, Command> {
     private ObjectMapper mapper;
@@ -20,6 +16,8 @@ public final class CommandFactory implements Factory<String, Command> {
             case "reportTicket" -> new ReportTicketCmd(mapper);
             case "viewTickets" -> new ViewTicketsCmd(mapper);
             case "lostInvestors" -> new LostInvestorsCmd(mapper);
+            case "createMilestone" -> new CreateMilestoneCmd(mapper);
+            case "viewMilestones" -> new ViewMilestonesCmd(mapper);
             default -> new DefaultCmd(mapper);
         };
     }

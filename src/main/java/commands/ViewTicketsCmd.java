@@ -11,6 +11,7 @@ import fileio.CommandInput;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
@@ -42,7 +43,7 @@ public final class ViewTicketsCmd extends Command {
         }
 
         User user = simulation.findUserByName(input.getUsername());
-        List<Ticket> visibleTickets = user.viewTickets(simulation, input);
+        List<Ticket> visibleTickets = new ArrayList<>(user.viewTickets(simulation, input));
 
         // Sort the tickets based on createdAt or id
         if (visibleTickets != null) {
@@ -76,6 +77,8 @@ public final class ViewTicketsCmd extends Command {
             ticketsOutput.add(node);
         }
         finalOutput.put("tickets", ticketsOutput);
+
+
 
         return finalOutput;
     }

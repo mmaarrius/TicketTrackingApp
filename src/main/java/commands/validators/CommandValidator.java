@@ -8,11 +8,11 @@ public abstract class CommandValidator {
 
     /**
      * Set the next validation rule in the chain.
-     * @param nextValidator
+     * @param next
      * @return
      */
-    public CommandValidator setNextValidator(CommandValidator nextValidator) {
-        this.nextValidator = nextValidator;
+    public CommandValidator setNextValidator(final CommandValidator next) {
+        this.nextValidator = next;
         return nextValidator;
     }
 
@@ -31,7 +31,7 @@ public abstract class CommandValidator {
      * @param input
      * @return
      */
-    protected String validateNext(TicketTrackingSim simulation, CommandInput input) {
+    protected String validateNext(final TicketTrackingSim simulation, final CommandInput input) {
         if (nextValidator == null) {
             return null;
         } else {

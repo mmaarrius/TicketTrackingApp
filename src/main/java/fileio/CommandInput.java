@@ -18,8 +18,7 @@ public class CommandInput {
     private TicketInput params;
     private String name;
     private String dueDate;
-    private List<String> blockingFor;
-    private List<Integer> tickets;
-    private List<String> assignedDevs;
-
+    private String[] blockingFor;
+    private Integer[] tickets;
+    private String[] assignedDevs;
 }

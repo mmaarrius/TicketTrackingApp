@@ -15,10 +15,11 @@ import java.util.List;
 
 @Getter
 public final class TicketTrackingSim {
-    private List<User> users;
-    private List<Ticket> tickets;
+    private final List<User> users;
+    private final List<Ticket> tickets;
     private final UserFactory userFactory;
     private final TicketFactory ticketFactory;
+    private final List<Milestone> milestones;
     @Setter
     private Stage stage;
     @Setter
@@ -32,6 +33,7 @@ public final class TicketTrackingSim {
         ticketFactory = new TicketFactory();
         users = new ArrayList<>();
         tickets = new ArrayList<>();
+        milestones = new ArrayList<>();
 
         // Add users
         for (UserInput userInput : usersInputList) {
@@ -45,6 +47,14 @@ public final class TicketTrackingSim {
      */
     public void addTicket(final Ticket ticket) {
         tickets.add(ticket);
+    }
+
+    /**
+     * Add a milestone to the list of milestones.
+     * @param milestone
+     */
+    public void addMilestone(Milestone milestone) {
+        milestones.add(milestone);
     }
 
     /**
@@ -76,6 +86,20 @@ public final class TicketTrackingSim {
     }
 
     /**
+     * Get milestone by name.
+     * @param name
+     * @return
+     */
+    public Milestone findMilestoneByName(final String name) {
+        for (Milestone milestone : milestones) {
+            if (milestone.getName().equals(name)) {
+                return milestone;
+            }
+        }
+        return null;
+    }
+
+    /**
      * The project enters to the next phase.
      */
     private void setNextStage() {
@@ -91,12 +115,27 @@ public final class TicketTrackingSim {
      * to the next phase if it's necessary.
      * @param currentTime
      */
-    public void updateTime(final String currentTime) {
+    private void checkPhase(final String currentTime) {
         LocalDate startedDay = LocalDate.parse(startTime);
         LocalDate now = LocalDate.parse(currentTime);
         int daysBetween = (int) ChronoUnit.DAYS.between(startedDay, now) + 1;
         if (daysBetween >= TESTING_DAYS_ALLOWED) {
             setNextStage();
         }
+    }
+
+    /**
+     * The app has to do changes every day to the tickets,
+     * milestones, etc. This method is an entry point for these changes.
+     * Call it every day.
+     * @param today
+     */
+    public void doAutomateChangesForThisDay(final String today) {
+        checkPhase(today);
+
+        for (Milestone mst : milestones) {
+            mst.regularlyUpdate(today);
+        }
+
     }
 }

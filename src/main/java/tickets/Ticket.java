@@ -2,6 +2,7 @@ package tickets;
 
 import lombok.Getter;
 import lombok.Setter;
+import simulation.Milestone;
 import tickets.attributes.BusinessPriority;
 import tickets.attributes.ExpertiseArea;
 import tickets.attributes.Status;
@@ -25,6 +26,7 @@ public abstract class Ticket {
     protected String assignedTo;
     protected String reportedBy;
     protected List<Comment> comments = new ArrayList<>();
+    protected Milestone parentMilestone;
 
     class Comment {
         private String author;
@@ -34,6 +36,15 @@ public abstract class Ticket {
 
     /* optional */
     protected String description;
+
+    public void increasePriority() {
+        switch (businessPriority) {
+            case LOW -> businessPriority = BusinessPriority.MEDIUM;
+            case MEDIUM -> businessPriority = BusinessPriority.HIGH;
+            case HIGH -> businessPriority = BusinessPriority.CRITICAL;
+            default -> {}
+        }
+    }
 }
 
 

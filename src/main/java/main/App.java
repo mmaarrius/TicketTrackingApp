@@ -11,6 +11,8 @@ import simulation.TicketTrackingSim;
 
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -59,14 +61,31 @@ public class App {
             return;
         }
 
+        // Create the core
         TicketTrackingSim sim = new TicketTrackingSim(usersLoader.getUsers());
+
+        // Set the starting day of the project flow
+        sim.setStartTime(commandsLoader.getCommands().getFirst().getTimestamp());
+
+        // TODO 2: process commands.
+        ObjectNode cmdOutput;
+
         CommandFactory cmdFactory = new CommandFactory();
 
-        sim.setStartTime(commandsLoader.getCommands().getFirst().getTimestamp());
-        // TODO 2: process commands.
-        ObjectNode cmdOutput = new ObjectMapper().createObjectNode();
+        String today = commandsLoader.getCommands().getFirst().getTimestamp();
+        LocalDate currentTime = LocalDate.parse(today);
+        // Process every command
         for (CommandInput cmdInput : commandsLoader.getCommands()) {
-            sim.updateTime(cmdInput.getTimestamp());
+            LocalDate commandTime = LocalDate.parse(cmdInput.getTimestamp());
+            int daysBetween = (int) ChronoUnit.DAYS.between(currentTime, commandTime) + 1;
+
+            // Simulates the passing of days and executes all automatic updates
+            while (daysBetween > 0) {
+                sim.doAutomateChangesForThisDay(currentTime.toString());
+                currentTime = currentTime.plusDays(1);
+                daysBetween--;
+            }
+
             cmdOutput = cmdFactory.create(cmdInput.getCommand()).execute(sim, cmdInput);
             if (cmdOutput != null) {
                 outputs.add(cmdOutput);
