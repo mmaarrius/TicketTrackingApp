@@ -70,6 +70,10 @@ public final class Milestone {
             }
         }
 
+        for (Ticket t : tickets) {
+            t.setParentMilestone(milestone);
+        }
+
         sim.addMilestone(milestone);
 
         return milestone;
@@ -150,15 +154,15 @@ public final class Milestone {
      * @param today
      */
     private void updatePriorityAndNotifyDevelopers(final String today) {
-        int daysSinceCreation = calculateDaysBetween(createdAt, today);
-        int leftDays = calculateDaysBetween(today, dueDate);
+        int daysSinceCreation = calculateDaysBetween(createdAt, today) - 1;
+        int leftDays = calculateDaysBetween(today, dueDate) - 1;
         // Update tickets priority every 3 days
         if (daysSinceCreation % TICKETS_PRIORITY_DURATION_DAYS == 0) {
             updateTicketsPriority();
         }
 
 
-        if (leftDays <= 1) {
+        if (leftDays == 1) {
             // Make all tickets critical
             doCriticalAllTickets();
             // TODO: Update all the developers

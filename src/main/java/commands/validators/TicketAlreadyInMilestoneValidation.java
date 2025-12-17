@@ -10,7 +10,9 @@ public final class TicketAlreadyInMilestoneValidation extends CommandValidator {
         for (Integer ticketId : input.getTickets()) {
             Ticket ticket = simulation.findTicketById(ticketId);
             if (ticket != null && ticket.getParentMilestone() != null) {
-                return "Tickets id already assigned to milestone "
+                return "Tickets "
+                        + ticket.getId()
+                        + " already assigned to milestone "
                         + ticket.getParentMilestone().getName()
                         + ".";
             }
