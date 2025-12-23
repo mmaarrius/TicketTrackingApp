@@ -56,25 +56,7 @@ public final class ViewTicketsCmd extends Command {
         ObjectNode node;
 
         for (Ticket ticket : visibleTickets) {
-            ArrayNode comments = mapper.createArrayNode();
-            node = mapper.createObjectNode()
-                    .put("id", ticket.getId())
-                    .put("type", ticket.getType())
-                    .put("title", ticket.getTitle())
-                    .put("businessPriority", ticket.getBusinessPriority().toString())
-                    .put("status", ticket.getStatus().toString())
-                    .put("createdAt", ticket.getCreatedAt().toString())
-                    .put("assignedAt",
-                            ticket.getAssignedAt() != null ? ticket.getAssignedAt().toString() : "")
-                    .put("solvedAt",
-                            ticket.getSolvedAt() != null ? ticket.getSolvedAt().toString() : "")
-                    .put("assignedTo",
-                            ticket.getAssignedTo() != null ? ticket.getAssignedTo() : "")
-                    .put("reportedBy",
-                            ticket.getReportedBy() != null ? ticket.getReportedBy() : "")
-                    .set("comments", comments);
-
-            ticketsOutput.add(node);
+            ticketsOutput.add(ticket.toJSON());
         }
         finalOutput.put("tickets", ticketsOutput);
 

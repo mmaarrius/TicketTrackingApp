@@ -31,8 +31,8 @@ public final class Milestone {
     private static final int TICKETS_PRIORITY_DURATION_DAYS = 3;
 
     private Milestone(final String name, final List<String> blockingFor, final String createdAt,
-                     final String dueDate,
-                     final List<Ticket> tickets, final List<String> assignedDevs, final String createdBy) {
+                     final String dueDate, final List<Ticket> tickets,
+                      final List<String> assignedDevs, final String createdBy) {
         this.name = name;
         this.blockingFor = blockingFor;
         this.createdAt = createdAt;
@@ -56,11 +56,15 @@ public final class Milestone {
      * @param createdBy
      * @return
      */
-    public static Milestone createMilestone(final TicketTrackingSim sim, final String name,
-                                            final List<String> blockingFor, final String createdAt,
-                                            final String dueDate, final List<Ticket> tickets,
-                                            final List<String> assignedDevs, final String createdBy) {
-        Milestone milestone = new Milestone(name, blockingFor, createdAt, dueDate, tickets, assignedDevs, createdBy);
+    public static Milestone createMilestone(final TicketTrackingSim sim,
+                                            final String name, final List<String> blockingFor,
+                                            final String createdAt, final String dueDate,
+                                            final List<Ticket> tickets, final List<String> assignedDevs,
+                                            final String createdBy) {
+        Milestone milestone = new Milestone(name, blockingFor, createdAt,
+                dueDate, tickets, assignedDevs, createdBy);
+        milestone.daysUntilDue = milestone.calculateDaysUntilDue(createdAt);
+        milestone.overdueBy = milestone.calculateOverdueDays(createdAt);
 
         // Block the specified milestones
         for (String mst : blockingFor) {
@@ -81,7 +85,7 @@ public final class Milestone {
 
     public ObjectNode toJson() {
         List<Integer> openTickets = tickets.stream()
-                .filter(t -> t.getStatus() == Status.OPEN)
+                .filter(t -> t.getStatus() != Status.CLOSED)
                 .map(Ticket::getId)
                 .toList();
 
@@ -186,7 +190,7 @@ public final class Milestone {
         return (int) ChronoUnit.DAYS.between(currentTime, dueTime) + 1;
     }
 
-    private int calculateDaysUntilDue(String today) {
+    private int calculateDaysUntilDue(final String today) {
         int days = calculateDaysBetween(today, dueDate);
         return Math.max(days, 0);
     }
@@ -201,7 +205,7 @@ public final class Milestone {
         return MilestoneStatus.COMPLETED;
     }
 
-    private int calculateOverdueDays(String today) {
+    private int calculateOverdueDays(final String today) {
         int days = calculateDaysBetween(dueDate, today);
         return Math.max(days, 0);
     }

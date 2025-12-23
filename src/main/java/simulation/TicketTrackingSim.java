@@ -2,6 +2,10 @@ package simulation;
 
 import factories.TicketFactory;
 import factories.UserFactory;
+import tickets.attributes.BusinessPriority;
+import tickets.attributes.ExpertiseArea;
+import users.Seniority;
+import users.SeniorityAccess;
 import users.User;
 import fileio.UserInput;
 import lombok.Getter;
@@ -10,8 +14,7 @@ import tickets.Ticket;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 @Getter
 public final class TicketTrackingSim {
@@ -20,6 +23,8 @@ public final class TicketTrackingSim {
     private final UserFactory userFactory;
     private final TicketFactory ticketFactory;
     private final List<Milestone> milestones;
+    private final Map<ExpertiseArea, List<ExpertiseArea>> expertiseCompMap = new HashMap<>();
+    private final Map<Seniority, SeniorityAccess> seniorityCompMap = new HashMap<>();
     @Setter
     private Stage stage;
     @Setter
@@ -39,6 +44,58 @@ public final class TicketTrackingSim {
         for (UserInput userInput : usersInputList) {
             users.add(userFactory.create(userInput));
         }
+
+        initExpertiseMap();
+        initSeniorityMap();
+    }
+
+    /**
+     * Create seniority map from the assignment.
+     */
+    private void initSeniorityMap() {
+        seniorityCompMap.put(Seniority.JUNIOR, new SeniorityAccess(
+                List.of("BUG", "UI_FEEDBACK"),
+                List.of(BusinessPriority.LOW, BusinessPriority.MEDIUM)
+        ));
+
+        seniorityCompMap.put(Seniority.MID, new SeniorityAccess(
+                List.of("BUG", "UI_FEEDBACK", "FEATURE_REQUEST"),
+                List.of(BusinessPriority.LOW, BusinessPriority.MEDIUM, BusinessPriority.HIGH)
+        ));
+
+        seniorityCompMap.put(Seniority.SENIOR, new SeniorityAccess(
+                List.of("BUG", "UI_FEEDBACK", "FEATURE_REQUEST"),
+                List.of(BusinessPriority.LOW, BusinessPriority.MEDIUM,
+                        BusinessPriority.HIGH, BusinessPriority.CRITICAL)
+        ));
+    }
+
+    public boolean checkSeniorityAccess(final Seniority level, final String type,
+                                        final BusinessPriority priority) {
+        SeniorityAccess access = this.seniorityCompMap.get(level);
+
+        if (access == null) {
+            return false;
+        }
+
+        return access.canAccess(type, priority);
+    }
+
+    private void initExpertiseMap() {
+        expertiseCompMap.put(ExpertiseArea.FRONTEND,
+                List.of(ExpertiseArea.FRONTEND, ExpertiseArea.DESIGN));
+        expertiseCompMap.put(ExpertiseArea.BACKEND,
+                List.of(ExpertiseArea.BACKEND, ExpertiseArea.DB));
+        expertiseCompMap.put(ExpertiseArea.FULLSTACK,
+                List.of(ExpertiseArea.FRONTEND,
+                        ExpertiseArea.BACKEND, ExpertiseArea.DEVOPS, ExpertiseArea.DESIGN,
+                        ExpertiseArea.DB));
+        expertiseCompMap.put(ExpertiseArea.DEVOPS,
+                List.of(ExpertiseArea.DEVOPS));
+        expertiseCompMap.put(ExpertiseArea.DESIGN,
+                List.of(ExpertiseArea.DESIGN, ExpertiseArea.FRONTEND));
+        expertiseCompMap.put(ExpertiseArea.DB,
+                List.of(ExpertiseArea.DB));
     }
 
     /**
@@ -53,7 +110,7 @@ public final class TicketTrackingSim {
      * Add a milestone to the list of milestones.
      * @param milestone
      */
-    public void addMilestone(Milestone milestone) {
+    public void addMilestone(final Milestone milestone) {
         milestones.add(milestone);
     }
 
@@ -97,6 +154,24 @@ public final class TicketTrackingSim {
             }
         }
         return null;
+    }
+
+    /**
+     * Find all the milestones containing a given user.
+     * @param username
+     * @return
+     */
+    public List<Milestone> findMilestonesOfUser(final String username) {
+        List<Milestone> viewMilestones = new ArrayList<>();
+        for (Milestone mst : milestones) {
+            mst.getAssignedDevs().forEach(dev -> {
+                if (dev.equals(username)) {
+                    viewMilestones.add(mst);
+                }
+            });
+        }
+
+        return viewMilestones;
     }
 
     /**

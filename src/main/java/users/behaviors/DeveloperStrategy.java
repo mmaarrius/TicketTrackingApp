@@ -4,6 +4,7 @@ import fileio.CommandInput;
 import simulation.Milestone;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
+import tickets.attributes.Status;
 import users.User;
 
 import java.util.ArrayList;
@@ -15,18 +16,24 @@ public final class DeveloperStrategy implements Strategy {
     @Override
     public List<Ticket> getVisibleTickets(final TicketTrackingSim sim,
                                           final CommandInput input) {
-        return List.of();
+        List<Ticket> visibleTickets = new ArrayList<>();
+        List<Milestone> milestones = sim.findMilestonesOfUser(input.getUsername());
+
+        milestones.forEach(mst -> {
+            mst.getTickets().forEach(ticket -> {
+                if (ticket.getStatus() == Status.OPEN) {
+                    visibleTickets.add(ticket);
+                }
+            });
+        });
+
+        return visibleTickets;
     }
 
     @Override
     public List<Milestone> getVisibleMilestones(final TicketTrackingSim sim, final User user) {
-        List<Milestone> viewMilestones = new ArrayList<>();
+        List<Milestone> viewMilestones = sim.findMilestonesOfUser(user.getUsername());
 
-        for (Milestone mst : sim.getMilestones()) {
-            if (mst.getAssignedDevs().contains(user.getUsername())) {
-                viewMilestones.add(mst);
-            }
-        }
 
         return viewMilestones.stream()
                 .sorted(Comparator

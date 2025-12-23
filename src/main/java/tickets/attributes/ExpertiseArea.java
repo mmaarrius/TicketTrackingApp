@@ -5,7 +5,8 @@ public enum ExpertiseArea {
     BACKEND,
     DEVOPS,
     DESIGN,
-    DB;
+    DB,
+    FULLSTACK;
 
     /**
      * Get a new value of expertise area based on the type string.

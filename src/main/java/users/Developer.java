@@ -1,12 +1,20 @@
 package users;
 
+import lombok.Getter;
+import tickets.Ticket;
 import tickets.attributes.ExpertiseArea;
+import tickets.attributes.Status;
 import users.behaviors.DeveloperStrategy;
 
+import java.util.ArrayList;
+import java.util.List;
+
+@Getter
 public final class Developer extends User {
     private final String hireDate;
     private final ExpertiseArea expertiseArea;
     private Seniority seniority;
+    private final List<Ticket> assignedTickets = new ArrayList<>();
 
     public Developer(final String username, final String email, final Role role,
                      final String hireDate, final ExpertiseArea expertiseArea,
@@ -16,5 +24,23 @@ public final class Developer extends User {
         this.expertiseArea = expertiseArea;
         this.seniority = seniority;
         userStrategy = new DeveloperStrategy();
+    }
+
+    public void addToAssignTickets(Ticket ticket) {
+        ticket.setStatus(Status.IN_PROGRESS);
+        assignedTickets.add(ticket);
+    }
+
+    /**
+     * Remove the ticket from the assigned tickets of
+     * the developer. Modify certain fields of the ticket
+     * because of changing its state.
+     * @param ticket
+     */
+    public void unassignTicket(Ticket ticket) {
+        ticket.setStatus(Status.OPEN);
+        ticket.setAssignedTo(null);
+        ticket.setAssignedAt(null);
+        assignedTickets.remove(ticket);
     }
 }

@@ -45,7 +45,7 @@ public abstract class Command {
      * @param input
      * @return
      */
-    protected final ObjectNode createOutputWithDefaultDetails(CommandInput input) {
+    protected final ObjectNode createOutputWithDefaultDetails(final CommandInput input) {
         return mapper.createObjectNode()
                 .put("command", input.getCommand())
                 .put("username", input.getUsername())

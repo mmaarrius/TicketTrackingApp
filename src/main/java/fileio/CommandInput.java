@@ -5,8 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.List;
-
 @Data
 @NoArgsConstructor
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY)
@@ -21,4 +19,5 @@ public class CommandInput {
     private String[] blockingFor;
     private Integer[] tickets;
     private String[] assignedDevs;
+    private int ticketID;
 }

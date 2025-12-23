@@ -1,0 +1,55 @@
+package commands;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import commands.validators.*;
+import fileio.CommandInput;
+import simulation.TicketTrackingSim;
+import tickets.Ticket;
+import users.Developer;
+import users.Role;
+
+import java.time.LocalDate;
+
+public final class AssignTicketCmd extends Command {
+
+
+    public AssignTicketCmd(final ObjectMapper mapper) {
+        super(mapper);
+    }
+
+    @Override
+    protected void setAllowedUsers() {
+        allowedUsers.add(Role.DEVELOPER);
+    }
+
+    @Override
+    protected void setValidationChain() {
+        validationChain = new InvalidUserValidation();
+        validationChain.setNextValidator(new UserRoleValidation(allowedUsers))
+                .setNextValidator(new ExpertiseCompatibilityValidation())
+                .setNextValidator(new SeniorityCompatibilityValidation())
+                .setNextValidator(new OpenTicketValidation())
+                .setNextValidator(new DevInMilestoneValidation())
+                .setNextValidator(new BlockedMilestoneValidation());
+    }
+
+    @Override
+    public ObjectNode execute(final TicketTrackingSim simulation, final CommandInput input) {
+        String validationError = validationChain.validate(simulation, input);
+        if (validationError != null) {
+            return createOutputWithDefaultDetails(input)
+                    .put("error", validationError);
+        }
+
+        Developer dev = (Developer) simulation.findUserByName(input.getUsername());
+        Ticket ticket = simulation.findTicketById(input.getTicketID());
+
+        ticket.setAssignedAt(LocalDate.parse(input.getTimestamp()));
+        ticket.setAssignedTo(input.getUsername());
+        dev.addToAssignTickets(ticket);
+
+        // TODO: add to history
+        return null;
+    }
+}

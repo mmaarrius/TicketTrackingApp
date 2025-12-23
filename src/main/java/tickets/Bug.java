@@ -56,7 +56,7 @@ public final class Bug extends Ticket {
         }
 
         /**
-         * Set the the optional error code variable.
+         * Set the optional error code variable.
          * @param err
          * @return the modified builder
          */
