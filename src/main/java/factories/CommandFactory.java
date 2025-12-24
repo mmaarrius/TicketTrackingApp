@@ -21,6 +21,8 @@ public final class CommandFactory implements Factory<String, Command> {
             case "assignTicket" -> new AssignTicketCmd(mapper);
             case "viewAssignedTickets" -> new ViewAssignedTicketsCmd(mapper);
             case "undoAssignTicket" -> new UndoAssignTicketCmd(mapper);
+            case "addComment" -> new AddCommentCmd(mapper);
+            case "undoAddComment" -> new UndoAddCommentCmd(mapper);
             default -> new DefaultCmd(mapper);
         };
     }

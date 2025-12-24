@@ -20,4 +20,5 @@ public class CommandInput {
     private Integer[] tickets;
     private String[] assignedDevs;
     private int ticketID;
+    private String comment;
 }

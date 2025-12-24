@@ -11,8 +11,9 @@ import tickets.attributes.ExpertiseArea;
 import tickets.attributes.Status;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.Deque;
+import java.util.Iterator;
+import java.util.LinkedList;
 
 @Getter
 @Setter
@@ -28,10 +29,16 @@ public abstract class Ticket {
     protected LocalDate solvedAt;
     protected String assignedTo;
     protected String reportedBy;
-    protected List<Comment> comments = new ArrayList<>();
+    protected Deque<Comment> commentsStack = new LinkedList<>();
     protected Milestone parentMilestone;
 
-    class Comment {
+    public class Comment {
+        public Comment(final String author, final String content, final String createdAt) {
+            this.author = author;
+            this.content = content;
+            this.createdAt = createdAt;
+        }
+
         private String author;
         private String content;
         private String createdAt;
@@ -63,7 +70,7 @@ public abstract class Ticket {
         ObjectMapper mapper = new ObjectMapper();
         ArrayNode commentsOutputArray = mapper.createArrayNode();
 
-        comments.forEach(comment -> {
+        commentsStack.forEach(comment -> {
             ObjectNode cmtOutput = mapper.createObjectNode();
             cmtOutput.put("author", comment.author)
                     .put("content", comment.content)
@@ -96,6 +103,35 @@ public abstract class Ticket {
                 .put("reportedBy",
                         reportedBy != null ? reportedBy : "")
                 .set("comments", commentsToJSON());
+    }
+
+    /**
+     * Add a comment to the stack of comments.
+     * @param comment
+     */
+    public void addComment(final Comment comment) {
+        commentsStack.push(comment);
+    }
+
+    /**
+     * Remove the last comment created by the user.
+     * @param username
+     */
+    public void removeLastCommentOfUser(final String username) {
+        Iterator<Comment> it = commentsStack.iterator();
+        Comment target = null;
+
+        while (it.hasNext()) {
+            Comment c = it.next();
+            if (c.author.equals(username)) {
+                target = c;
+                break;
+            }
+        }
+
+        if (target != null) {
+            commentsStack.remove(target);
+        }
     }
 }
 
