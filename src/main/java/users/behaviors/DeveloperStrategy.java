@@ -4,12 +4,15 @@ import fileio.CommandInput;
 import simulation.Milestone;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
+import tickets.actions.Action;
 import tickets.attributes.Status;
 import users.User;
 
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
 import java.util.stream.Collectors;
 
 public final class DeveloperStrategy implements Strategy {
@@ -40,5 +43,55 @@ public final class DeveloperStrategy implements Strategy {
                         .comparing(Milestone::getDueDate)
                         .thenComparing(Milestone::getName))
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public Map<Ticket, List<Action>> viewTicketHistory(final TicketTrackingSim sim,
+                                                       final User user) {
+        List<Ticket> allTickets = sim.getTickets();
+        List<Ticket> visibleHistoryTickets = new ArrayList<>();
+        allTickets.forEach(ticket -> {
+            if (ticketIsEligibleForSeeingHistory(ticket, user.getUsername())) {
+                visibleHistoryTickets.add(ticket);
+            }
+        });
+
+        // Sort the tickets by createdAt and id
+        visibleHistoryTickets.sort(
+                Comparator.comparing(Ticket::getCreatedAt)
+                        .thenComparingInt(Ticket::getId)
+        );
+
+        // Get the history of every ticket up until de-assigning of dev
+        Map<Ticket, List<Action>> visibleHistories = new HashMap<>();
+        visibleHistoryTickets.forEach(ticket -> {
+            List<Action> visibleHistory = new ArrayList<>();
+            for (Action action : ticket.getHistory()) {
+                visibleHistory.add(action);
+                if (action.getAction().equals("DE-ASSIGNED")
+                        && action.getBy().equals(user.getUsername())) {
+                    break;
+                }
+            }
+            visibleHistories.put(ticket, visibleHistory);
+        });
+        return visibleHistories;
+    }
+
+    private boolean ticketIsEligibleForSeeingHistory(final Ticket ticket,
+                                                     final String username) {
+        // Check the assigner
+        if (ticket.getAssignedTo() != null && ticket.getAssignedTo().equals(username)) {
+            return true;
+        }
+
+        // Check if the user contributed to tke ticket
+        for (Action action : ticket.getHistory()) {
+            if (action.getBy().equals(username)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -2,12 +2,13 @@ package commands;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import commands.validators.InProgressTicketValidation;
+import commands.validators.MustBeInProgressValidation;
 import commands.validators.InvalidUserValidation;
 import commands.validators.UserRoleValidation;
 import fileio.CommandInput;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
+import tickets.actions.DeassignedAction;
 import users.Developer;
 import users.Role;
 
@@ -25,7 +26,7 @@ public final class UndoAssignTicketCmd extends Command {
     protected void setValidationChain() {
         validationChain = new InvalidUserValidation();
         validationChain.setNextValidator(new UserRoleValidation(allowedUsers))
-                .setNextValidator(new InProgressTicketValidation());
+                .setNextValidator(new MustBeInProgressValidation());
     }
 
     @Override
@@ -43,6 +44,7 @@ public final class UndoAssignTicketCmd extends Command {
         }
 
         dev.unassignTicket(ticket);
+        ticket.addAction(new DeassignedAction(input.getUsername(), input.getTimestamp()));
 
         // TODO: add to history
 

@@ -1,6 +1,7 @@
 package users.behaviors;
 
 import simulation.Milestone;
+import tickets.actions.Action;
 import users.Reporter;
 import fileio.CommandInput;
 import simulation.TicketTrackingSim;
@@ -9,6 +10,7 @@ import users.User;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public final class ReporterStrategy implements Strategy {
     @Override
@@ -39,5 +41,11 @@ public final class ReporterStrategy implements Strategy {
     @Override
     public List<Milestone> getVisibleMilestones(final TicketTrackingSim sim, final User user) {
         return List.of();
+    }
+
+    @Override
+    public Map<Ticket, List<Action>> viewTicketHistory(final TicketTrackingSim sim,
+                                                       final User user) {
+        return Map.of();
     }
 }

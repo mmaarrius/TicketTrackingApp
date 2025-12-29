@@ -26,7 +26,7 @@ public final class Developer extends User {
         userStrategy = new DeveloperStrategy();
     }
 
-    public void addToAssignTickets(Ticket ticket) {
+    public void addToAssignTickets(final Ticket ticket) {
         ticket.setStatus(Status.IN_PROGRESS);
         assignedTickets.add(ticket);
     }
@@ -37,7 +37,7 @@ public final class Developer extends User {
      * because of changing its state.
      * @param ticket
      */
-    public void unassignTicket(Ticket ticket) {
+    public void unassignTicket(final Ticket ticket) {
         ticket.setStatus(Status.OPEN);
         ticket.setAssignedTo(null);
         ticket.setAssignedAt(null);

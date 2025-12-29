@@ -10,8 +10,8 @@ public final class BlockedMilestoneValidation extends CommandValidator {
         Milestone mst = simulation.findTicketById(input.getTicketID()).getParentMilestone();
 
         if (mst != null && mst.isBlocked()) {
-            return "Cannot assign ticket " + input.getTicketID() +
-                    " from blocked milestone " + mst.getName() + ".";
+            return "Cannot assign ticket " + input.getTicketID()
+                    + " from blocked milestone " + mst.getName() + ".";
         }
 
         return validateNext(simulation, input);

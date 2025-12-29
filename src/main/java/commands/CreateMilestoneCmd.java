@@ -8,6 +8,7 @@ import commands.validators.UserRoleValidation;
 import fileio.CommandInput;
 import simulation.Milestone;
 import simulation.TicketTrackingSim;
+import tickets.actions.AddedToMilestoneAction;
 import users.Role;
 import tickets.Ticket;
 
@@ -47,6 +48,8 @@ public final class CreateMilestoneCmd extends Command {
             Ticket ticket = simulation.findTicketById(ticketId);
             if (ticket != null) {
                 tickets.add(ticket);
+                ticket.addAction(new AddedToMilestoneAction(input.getUsername(),
+                        input.getTimestamp(), input.getName()));
             }
         }
 

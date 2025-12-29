@@ -4,9 +4,11 @@ import fileio.CommandInput;
 import simulation.Milestone;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
+import tickets.actions.Action;
 import users.User;
 
 import java.util.List;
+import java.util.Map;
 
 public interface Strategy {
     /**
@@ -25,4 +27,13 @@ public interface Strategy {
      * @return
      */
     List<Milestone> getVisibleMilestones(TicketTrackingSim sim, User user);
+
+    /**
+     * See the history of the tickets allowed,
+     * based on the user type.
+     * @param sim
+     * @param user
+     * @return
+     */
+    Map<Ticket, List<Action>> viewTicketHistory(TicketTrackingSim sim, User user);
 }

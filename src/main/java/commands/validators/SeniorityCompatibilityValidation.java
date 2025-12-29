@@ -7,7 +7,11 @@ import users.Developer;
 import users.Seniority;
 import users.SeniorityAccess;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Map;
+import java.util.List;
+
 
 public final class SeniorityCompatibilityValidation extends CommandValidator {
     @Override

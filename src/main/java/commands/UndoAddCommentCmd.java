@@ -2,13 +2,16 @@ package commands;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import commands.validators.*;
+import commands.validators.CommentOnAnonymousTckValidation;
+import commands.validators.InvalidUserValidation;
+import commands.validators.TicketExistsValidation;
+import commands.validators.UserRoleValidation;
 import fileio.CommandInput;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
 import users.Role;
 
-public class UndoAddCommentCmd extends Command {
+public final class UndoAddCommentCmd extends Command {
 
     public UndoAddCommentCmd(final ObjectMapper mapper) {
         super(mapper);
@@ -29,7 +32,8 @@ public class UndoAddCommentCmd extends Command {
     }
 
     @Override
-    public ObjectNode execute(TicketTrackingSim simulation, CommandInput input) {
+    public ObjectNode execute(final TicketTrackingSim simulation,
+                              final CommandInput input) {
         String validationError = validationChain.validate(simulation, input);
         if (validationError != null) {
             if (validationError.equals("Ticket not found.")) {

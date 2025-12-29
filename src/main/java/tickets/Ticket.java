@@ -1,19 +1,23 @@
 package tickets;
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
 import lombok.Setter;
 import simulation.Milestone;
+import tickets.actions.Action;
 import tickets.attributes.BusinessPriority;
 import tickets.attributes.ExpertiseArea;
 import tickets.attributes.Status;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.Deque;
-import java.util.Iterator;
 import java.util.LinkedList;
+import java.util.List;
+import java.util.Iterator;
 
 @Getter
 @Setter
@@ -31,17 +35,20 @@ public abstract class Ticket {
     protected String reportedBy;
     protected Deque<Comment> commentsStack = new LinkedList<>();
     protected Milestone parentMilestone;
+    protected List<Action> history = new ArrayList<>();
 
+    @Getter
+    @JsonPropertyOrder({"author", "content", "createdAt"})
     public class Comment {
+        private final String author;
+        private final String content;
+        private final String createdAt;
+
         public Comment(final String author, final String content, final String createdAt) {
             this.author = author;
             this.content = content;
             this.createdAt = createdAt;
         }
-
-        private String author;
-        private String content;
-        private String createdAt;
     }
 
     /* optional */
@@ -63,23 +70,41 @@ public abstract class Ticket {
     }
 
     /**
+     * Increase the status of the ticket by one level,
+     * up to closed status.
+     * */
+    public void increaseStatus() {
+        switch (status) {
+            case OPEN -> status = Status.IN_PROGRESS;
+            case IN_PROGRESS -> status = Status.RESOLVED;
+            case RESOLVED -> status = Status.CLOSED;
+            default -> {
+
+            }
+        }
+    }
+
+    /**
+     * Decrease the status of the ticket by
+     * one level, down to OPEN status.
+     */
+    public void decreaseStatus() {
+        switch (status) {
+            case CLOSED -> status = Status.RESOLVED;
+            case RESOLVED -> status = Status.IN_PROGRESS;
+            case IN_PROGRESS -> status = Status.OPEN;
+            default -> {
+
+            }
+        }
+    }
+
+    /**
      * Transform a comment object to json format.
      * @return
      */
     public ArrayNode commentsToJSON() {
-        ObjectMapper mapper = new ObjectMapper();
-        ArrayNode commentsOutputArray = mapper.createArrayNode();
-
-        commentsStack.forEach(comment -> {
-            ObjectNode cmtOutput = mapper.createObjectNode();
-            cmtOutput.put("author", comment.author)
-                    .put("content", comment.content)
-                    .put("createdAt", comment.createdAt);
-
-            commentsOutputArray.add(cmtOutput);
-        });
-
-        return commentsOutputArray;
+        return new ObjectMapper().valueToTree(this.commentsStack);
     }
 
     /**
@@ -132,6 +157,15 @@ public abstract class Ticket {
         if (target != null) {
             commentsStack.remove(target);
         }
+    }
+
+    /**
+     * Add an action performed on the ticket
+     * in its history.
+     * @param action
+     */
+    public void addAction(final Action action) {
+        history.add(action);
     }
 }
 

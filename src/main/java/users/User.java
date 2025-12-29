@@ -1,6 +1,7 @@
 package users;
 
 import simulation.Milestone;
+import tickets.actions.Action;
 import users.behaviors.Strategy;
 import fileio.CommandInput;
 import lombok.Getter;
@@ -8,6 +9,7 @@ import simulation.TicketTrackingSim;
 import tickets.Ticket;
 
 import java.util.List;
+import java.util.Map;
 
 @Getter
 public abstract class User {
@@ -39,5 +41,14 @@ public abstract class User {
      */
     public List<Milestone> viewMilestones(final TicketTrackingSim simulation) {
         return userStrategy.getVisibleMilestones(simulation, this);
+    }
+
+    /**
+     * See the history of every allowed ticket.
+     * @param sim
+     * @return
+     */
+    public Map<Ticket, List<Action>> getVisibleHistories(final TicketTrackingSim sim) {
+        return userStrategy.viewTicketHistory(sim, this);
     }
 }
