@@ -43,7 +43,7 @@ public final class ViewTicketsCmd extends Command {
         }
 
         User user = simulation.findUserByName(input.getUsername());
-        List<Ticket> visibleTickets = new ArrayList<>(user.viewTickets(simulation, input));
+        List<Ticket> visibleTickets = new ArrayList<>(user.getVisibleTickets(simulation, input));
 
         // Sort the tickets based on createdAt or id
         if (visibleTickets != null) {

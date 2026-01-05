@@ -5,6 +5,9 @@ import simulation.Milestone;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
 import tickets.actions.Action;
+import users.Developer;
+import users.Manager;
+import users.Role;
 import users.User;
 
 import java.util.ArrayList;
@@ -17,7 +20,36 @@ import java.util.HashMap;
 public final class ManagerStrategy implements Strategy {
     @Override
     public List<Ticket> getVisibleTickets(final TicketTrackingSim sim, final CommandInput input) {
-        return sim.getTickets();
+        List<Ticket> tickets = sim.getTickets();
+
+        tickets.sort(
+                Comparator.comparing(Ticket::getCreatedAt)
+                        .thenComparingInt(Ticket::getId)
+        );
+
+        return tickets;
+    }
+
+
+    @Override
+    public List<Developer> getVisibleDevs(final TicketTrackingSim sim,
+                                                final CommandInput input) {
+        Manager manager = (Manager) sim.findUserByName(input.getUsername());
+
+        List<Developer> subordinates = new ArrayList<>();
+
+        manager.getSubordinates().forEach(devName -> {
+            User user = sim.findUserByName(devName);
+            if (user != null && user.getRole() == Role.DEVELOPER) {
+                subordinates.add((Developer) user);
+            }
+        });
+
+        subordinates.sort(
+                Comparator.comparing(Developer::getUsername)
+        );
+
+        return subordinates;
     }
 
     @Override
@@ -38,7 +70,8 @@ public final class ManagerStrategy implements Strategy {
     }
 
     @Override
-    public Map<Ticket, List<Action>> viewTicketHistory(TicketTrackingSim sim, User user) {
+    public Map<Ticket, List<Action>> viewTicketHistory(final TicketTrackingSim sim,
+                                                       final User user) {
         // Get the milestones created by the manager
         List<Milestone> visibleMilestones = user.viewMilestones(sim);
         List<Ticket> visibleTickets = new ArrayList<>();

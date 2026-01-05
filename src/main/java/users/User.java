@@ -17,6 +17,7 @@ public abstract class User {
     protected String email;
     protected Role role;
     protected Strategy userStrategy;
+    protected double performanceScore;
 
     public User(final String username, final String email, final Role role) {
         this.username = username;
@@ -30,8 +31,20 @@ public abstract class User {
      * @param input
      * @return the tickets
      */
-    public List<Ticket> viewTickets(final TicketTrackingSim simulation, final CommandInput input) {
+    public List<Ticket> getVisibleTickets(final TicketTrackingSim simulation,
+                                          final CommandInput input) {
         return userStrategy.getVisibleTickets(simulation, input);
+    }
+
+    /**
+     * Every user can view specific developers.
+     * @param simulation
+     * @param input
+     * @return
+     */
+    public List<Developer> getVisibleDevs(final TicketTrackingSim simulation,
+                                          final CommandInput input) {
+        return userStrategy.getVisibleDevs(simulation, input);
     }
 
     /**

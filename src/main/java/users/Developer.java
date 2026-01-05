@@ -1,5 +1,7 @@
 package users;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Getter;
 import tickets.Ticket;
 import tickets.attributes.ExpertiseArea;
@@ -9,11 +11,13 @@ import users.behaviors.DeveloperStrategy;
 import java.util.ArrayList;
 import java.util.List;
 
+@JsonPropertyOrder({"username", "expertiseArea", "seniority", "performanceScore", "hireDate"})
+@JsonIgnoreProperties({"assignedTickets", "userStrategy", "role", "email"})
 @Getter
 public final class Developer extends User {
     private final String hireDate;
     private final ExpertiseArea expertiseArea;
-    private Seniority seniority;
+    private final Seniority seniority;
     private final List<Ticket> assignedTickets = new ArrayList<>();
 
     public Developer(final String username, final String email, final Role role,

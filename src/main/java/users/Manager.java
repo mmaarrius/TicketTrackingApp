@@ -1,10 +1,12 @@
 package users;
 
 
+import lombok.Getter;
 import users.behaviors.ManagerStrategy;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public final class Manager extends User {
     private String hireDate;
     private List<String> subordinates;

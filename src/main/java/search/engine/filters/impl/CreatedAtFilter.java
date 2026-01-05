@@ -1,0 +1,16 @@
+package search.engine.filters.impl;
+
+import fileio.CommandInput;
+import search.engine.SearchContext;
+import search.engine.filters.Filter;
+import tickets.Ticket;
+
+public final class CreatedAtFilter implements Filter<Ticket> {
+    @Override
+    public boolean check(final Ticket ticket, final CommandInput input,
+                         final SearchContext context) {
+        return ticket.getCreatedAt().toString().equals(
+                input.getFilters().getCreatedAt()
+        );
+    }
+}

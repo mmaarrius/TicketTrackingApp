@@ -44,9 +44,9 @@ public final class UndoAssignTicketCmd extends Command {
         }
 
         dev.unassignTicket(ticket);
-        ticket.addAction(new DeassignedAction(input.getUsername(), input.getTimestamp()));
 
-        // TODO: add to history
+        // Add to history
+        ticket.addAction(new DeassignedAction(input.getUsername(), input.getTimestamp()));
 
         // No output
         return null;

@@ -2,6 +2,7 @@ package users.behaviors;
 
 import simulation.Milestone;
 import tickets.actions.Action;
+import users.Developer;
 import users.Reporter;
 import fileio.CommandInput;
 import simulation.TicketTrackingSim;
@@ -36,6 +37,12 @@ public final class ReporterStrategy implements Strategy {
         }
 
         return viewTickets;
+    }
+
+    @Override
+    public List<Developer> getVisibleDevs(final TicketTrackingSim sim,
+                                          final CommandInput input) {
+        return List.of();
     }
 
     @Override

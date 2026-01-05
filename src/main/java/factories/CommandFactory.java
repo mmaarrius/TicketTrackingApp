@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import commands.*;
 
 public final class CommandFactory implements Factory<String, Command> {
-    private ObjectMapper mapper;
+    private final ObjectMapper mapper;
 
     public CommandFactory() {
         mapper = new ObjectMapper();
@@ -26,6 +26,7 @@ public final class CommandFactory implements Factory<String, Command> {
             case "changeStatus" -> new ChangeStatusCommand(mapper);
             case "viewTicketHistory" -> new ViewTicketHistory(mapper);
             case "undoChangeStatus" -> new UndoChangeStatusCmd(mapper);
+            case "search" -> new SearchCmd(mapper);
             default -> new DefaultCmd(mapper);
         };
     }

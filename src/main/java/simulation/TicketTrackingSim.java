@@ -1,9 +1,13 @@
 package simulation;
 
+import factories.FilterFactory;
 import factories.TicketFactory;
 import factories.UserFactory;
+import search.engine.SearchContext;
+import search.engine.SearchEngine;
 import tickets.attributes.BusinessPriority;
 import tickets.attributes.ExpertiseArea;
+import users.Developer;
 import users.Seniority;
 import users.SeniorityAccess;
 import users.User;
@@ -23,8 +27,14 @@ public final class TicketTrackingSim {
     private final UserFactory userFactory;
     private final TicketFactory ticketFactory;
     private final List<Milestone> milestones;
+    private final FilterFactory filterFactory;
+
     private final Map<ExpertiseArea, List<ExpertiseArea>> expertiseCompMap = new HashMap<>();
     private final Map<Seniority, SeniorityAccess> seniorityCompMap = new HashMap<>();
+
+
+    private final SearchEngine<Ticket> ticketSearchEngine;
+    private final SearchEngine<Developer> devSearchEngine;
     @Setter
     private Stage stage;
     @Setter
@@ -39,11 +49,18 @@ public final class TicketTrackingSim {
         users = new ArrayList<>();
         tickets = new ArrayList<>();
         milestones = new ArrayList<>();
+        filterFactory = new FilterFactory();
+
 
         // Add users
         for (UserInput userInput : usersInputList) {
             users.add(userFactory.create(userInput));
         }
+
+        // Initiates the context for the search engines
+        SearchContext context = new SearchContext(this);
+        ticketSearchEngine = new SearchEngine<>(context);
+        devSearchEngine = new SearchEngine<>(context);
 
         initExpertiseMap();
         initSeniorityMap();
@@ -70,6 +87,13 @@ public final class TicketTrackingSim {
         ));
     }
 
+    /**
+     * Check if the developer has the access based on the map of seniority accesses
+     * @param level
+     * @param type
+     * @param priority
+     * @return
+     */
     public boolean checkSeniorityAccess(final Seniority level, final String type,
                                         final BusinessPriority priority) {
         SeniorityAccess access = this.seniorityCompMap.get(level);

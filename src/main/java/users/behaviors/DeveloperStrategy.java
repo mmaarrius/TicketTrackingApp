@@ -6,6 +6,7 @@ import simulation.TicketTrackingSim;
 import tickets.Ticket;
 import tickets.actions.Action;
 import tickets.attributes.Status;
+import users.Developer;
 import users.User;
 
 import java.util.ArrayList;
@@ -30,7 +31,18 @@ public final class DeveloperStrategy implements Strategy {
             });
         });
 
+        visibleTickets.sort(
+                Comparator.comparing(Ticket::getCreatedAt)
+                        .thenComparingInt(Ticket::getId)
+        );
+
         return visibleTickets;
+    }
+
+    @Override
+    public List<Developer> getVisibleDevs(final TicketTrackingSim sim,
+                                          final CommandInput input) {
+        return List.of();
     }
 
     @Override

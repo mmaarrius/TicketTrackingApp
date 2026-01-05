@@ -21,4 +21,6 @@ public class CommandInput {
     private String[] assignedDevs;
     private int ticketID;
     private String comment;
+
+    private FilterInput filters;
 }
