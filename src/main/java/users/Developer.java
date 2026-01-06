@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @JsonPropertyOrder({"username", "expertiseArea", "seniority", "performanceScore", "hireDate"})
-@JsonIgnoreProperties({"assignedTickets", "userStrategy", "role", "email"})
+@JsonIgnoreProperties({"assignedTickets", "userStrategy", "role", "email", "notifications"})
 @Getter
 public final class Developer extends User {
     private final String hireDate;

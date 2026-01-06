@@ -7,6 +7,7 @@ import commands.validators.CloseTicketValidation;
 import commands.validators.InvalidUserValidation;
 import commands.validators.UserRoleValidation;
 import fileio.CommandInput;
+import simulation.Milestone;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
 import tickets.actions.StatusChangedAction;
@@ -50,7 +51,13 @@ public final class ChangeStatusCommand extends Command {
                 initial.toString(),
                 ticket.getStatus().toString()));
 
-        // TODO: Close the milestone if this was the last ticket
+        // Close the milestone if this was the last ticket
+        Milestone milestone = ticket.getParentMilestone();
+        if (!milestone.hasTicketsForWork()) {
+            simulation.closeMilestone(milestone, input);
+        }
+
+
         return null;
     }
 }

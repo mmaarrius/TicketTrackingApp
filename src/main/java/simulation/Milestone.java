@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
+import simulation.functionalities.notify.Observer;
+import simulation.functionalities.notify.Subject;
 import tickets.Ticket;
 import tickets.attributes.BusinessPriority;
 import tickets.attributes.Status;
@@ -14,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-public final class Milestone {
+public final class Milestone implements Subject {
     private final String name;
     private final List<String> blockingFor;
     private final String createdAt;
@@ -27,6 +29,8 @@ public final class Milestone {
     private int daysUntilDue;
     private int overdueBy;
     private double completionPercentage;
+
+    private List<Observer> observers;
 
     private static final int TICKETS_PRIORITY_DURATION_DAYS = 3;
 
@@ -42,6 +46,7 @@ public final class Milestone {
         this.createdBy = createdBy;
         isBlocked = false;
         status = MilestoneStatus.ACTIVE;
+        observers = new ArrayList<>();
     }
 
     /**
@@ -78,9 +83,36 @@ public final class Milestone {
             t.setParentMilestone(milestone);
         }
 
+        // Adds the developers that will receive notifications
+        for (String devName : assignedDevs) {
+            Observer o = sim.findUserByName(devName);
+
+            milestone.addObserver(o);
+        }
+
+        milestone.notify("New milestone " + milestone.getName()
+        + " has been created with due date " + milestone.getDueDate() + ".");
+
         sim.addMilestone(milestone);
 
         return milestone;
+    }
+
+    @Override
+    public void addObserver(final Observer o) {
+        observers.add(o);
+    }
+
+    @Override
+    public void removeObserver(final Observer o) {
+        observers.remove(o);
+    }
+
+    @Override
+    public void notify(final String status) {
+        for (Observer o : observers) {
+            o.update(status);
+        }
     }
 
     public ObjectNode toJson() {
@@ -169,7 +201,9 @@ public final class Milestone {
         if (leftDays == 1) {
             // Make all tickets critical
             doCriticalAllTickets();
-            // TODO: Update all the developers
+            // Update all the developers
+            notify("Milestone " + name + " is due tomorrow."
+            + " All unresolved tickets are now CRITICAL.");
         }
     }
 
@@ -233,5 +267,39 @@ public final class Milestone {
 
     public void block() {
         isBlocked = true;
+    }
+
+    /**
+     * Unblocks this milestone because the last required ticket in
+     * the blocking milestone has been closed. Sends the notification
+     * of unblocking or a special notification if the due date has already passed.
+     * @param lastTicketId
+     * @param today
+     */
+    public void unblock(final int lastTicketId, final String today) {
+        isBlocked = false;
+
+        if (calculateOverdueDays(today) > 0) {
+            notify("Milestone " + name + " was unblocked after due date."
+            + " All active tickets are now CRITICAL.");
+        } else {
+            notify("Milestone " + name + " is now unblocked as ticket "
+            + lastTicketId + " has been closed.");
+        }
+    }
+
+    /**
+     * Checks if the milestone still has tickets
+     * that are not closed.
+     * @return
+     */
+    public boolean hasTicketsForWork() {
+        for (Ticket ticket : tickets) {
+            if (!ticket.getStatus().equals(Status.CLOSED)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

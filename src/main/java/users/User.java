@@ -1,6 +1,7 @@
 package users;
 
 import simulation.Milestone;
+import simulation.functionalities.notify.Observer;
 import tickets.actions.Action;
 import users.behaviors.Strategy;
 import fileio.CommandInput;
@@ -8,21 +9,34 @@ import lombok.Getter;
 import simulation.TicketTrackingSim;
 import tickets.Ticket;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 @Getter
-public abstract class User {
+public abstract class User implements Observer {
     protected String username;
     protected String email;
     protected Role role;
     protected Strategy userStrategy;
     protected double performanceScore;
+    protected List<String> notifications;
 
     public User(final String username, final String email, final Role role) {
         this.username = username;
         this.email = email;
         this.role = role;
+        notifications = new ArrayList<>();
+    }
+
+    @Override
+    public void update(final String status) {
+        notifications.add(status);
+    }
+
+    @Override
+    public void clearNotifications() {
+        notifications.clear();
     }
 
     /**

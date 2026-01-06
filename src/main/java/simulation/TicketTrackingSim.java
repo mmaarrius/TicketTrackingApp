@@ -3,6 +3,7 @@ package simulation;
 import factories.FilterFactory;
 import factories.TicketFactory;
 import factories.UserFactory;
+import fileio.CommandInput;
 import search.engine.SearchContext;
 import search.engine.SearchEngine;
 import tickets.attributes.BusinessPriority;
@@ -236,5 +237,19 @@ public final class TicketTrackingSim {
             mst.regularlyUpdate(today);
         }
 
+    }
+
+    /**
+     * Closes this milestone and unblocks all the blocked milestones.
+     * Sends notifications.
+     * @param milestone this milestone
+     * @param input for notifications
+     */
+    public void closeMilestone(final Milestone milestone, final CommandInput input) {
+        for (String blockedMstName : milestone.getBlockingFor()) {
+            Milestone blockedMst = findMilestoneByName(blockedMstName);
+
+            blockedMst.unblock(input.getTicketID(), input.getTimestamp());
+        }
     }
 }

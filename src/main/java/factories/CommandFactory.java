@@ -27,6 +27,7 @@ public final class CommandFactory implements Factory<String, Command> {
             case "viewTicketHistory" -> new ViewTicketHistory(mapper);
             case "undoChangeStatus" -> new UndoChangeStatusCmd(mapper);
             case "search" -> new SearchCmd(mapper);
+            case "viewNotifications" -> new ViewNotifications(mapper);
             default -> new DefaultCmd(mapper);
         };
     }
