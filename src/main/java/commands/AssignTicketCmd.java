@@ -51,11 +51,12 @@ public final class AssignTicketCmd extends Command {
         ticket.setAssignedAt(LocalDate.parse(input.getTimestamp()));
         ticket.setAssignedTo(input.getUsername());
         dev.addToAssignTickets(ticket);
+
+
+        // Add to history
         ticket.addAction(new AssignedAction(input.getUsername(), input.getTimestamp()));
         ticket.addAction(new StatusChangedAction(input.getUsername(),
                 input.getTimestamp(), Status.OPEN.toString(), Status.IN_PROGRESS.toString()));
-
-        // TODO: add to history
         return null;
     }
 }

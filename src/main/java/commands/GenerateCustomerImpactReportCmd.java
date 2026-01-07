@@ -35,6 +35,6 @@ public final class GenerateCustomerImpactReportCmd extends Command {
 
 
         return finalOutput.set("report",
-                new CustomerImpactReport(simulation.getTickets()).toJson(mapper));
+                new CustomerImpactReport(simulation).toJSON(mapper));
     }
 }

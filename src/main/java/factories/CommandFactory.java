@@ -29,6 +29,7 @@ public final class CommandFactory implements Factory<String, Command> {
             case "search" -> new SearchCmd(mapper);
             case "viewNotifications" -> new ViewNotifications(mapper);
             case "generateCustomerImpactReport" -> new GenerateCustomerImpactReportCmd(mapper);
+            case "generateTicketRiskReport" -> new GenerateTicketRiskReportCmd(mapper);
             default -> new DefaultCmd(mapper);
         };
     }
