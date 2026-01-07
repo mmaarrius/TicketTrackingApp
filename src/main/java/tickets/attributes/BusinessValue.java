@@ -1,10 +1,19 @@
 package tickets.attributes;
 
+import lombok.Getter;
+
 public enum BusinessValue {
-    S,
-    M,
-    L,
-    XL;
+    S(1),
+    M(3),
+    L(6),
+    XL(10);
+
+    @Getter
+    private final int value;
+
+    BusinessValue(final int value) {
+        this.value = value;
+    }
 
     /**
      * Get a new business value based on the specified string type.

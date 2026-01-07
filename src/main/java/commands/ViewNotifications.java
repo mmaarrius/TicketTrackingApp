@@ -12,8 +12,8 @@ import users.User;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ViewNotifications extends Command {
-    public ViewNotifications(ObjectMapper mapper) {
+public final class ViewNotifications extends Command {
+    public ViewNotifications(final ObjectMapper mapper) {
         super(mapper);
     }
 
@@ -29,7 +29,8 @@ public class ViewNotifications extends Command {
     }
 
     @Override
-    public ObjectNode execute(TicketTrackingSim simulation, CommandInput input) {
+    public ObjectNode execute(final TicketTrackingSim simulation,
+                              final CommandInput input) {
         ObjectNode finalOutput = createOutputWithDefaultDetails(input);
 
         String validationError = validationChain.validate(simulation, input);

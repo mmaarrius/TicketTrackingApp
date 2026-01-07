@@ -28,6 +28,7 @@ public final class CommandFactory implements Factory<String, Command> {
             case "undoChangeStatus" -> new UndoChangeStatusCmd(mapper);
             case "search" -> new SearchCmd(mapper);
             case "viewNotifications" -> new ViewNotifications(mapper);
+            case "generateCustomerImpactReport" -> new GenerateCustomerImpactReportCmd(mapper);
             default -> new DefaultCmd(mapper);
         };
     }

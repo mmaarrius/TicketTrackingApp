@@ -1,10 +1,18 @@
 package tickets.attributes;
 
-public enum Severity {
-    MINOR,
-    MODERATE,
-    SEVERE;
+import lombok.Getter;
 
+public enum Severity {
+    MINOR(1),
+    MODERATE(2),
+    SEVERE(3);
+
+    @Getter
+    private final int value;
+
+    Severity(final int value) {
+        this.value = value;
+    }
     /**
      * Get a new severity value based on specified string type.
      * @param type

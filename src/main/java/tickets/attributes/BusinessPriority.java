@@ -1,11 +1,19 @@
 package tickets.attributes;
 
-public enum BusinessPriority {
-    LOW,
-    MEDIUM,
-    HIGH,
-    CRITICAL;
+import lombok.Getter;
 
+public enum BusinessPriority {
+    LOW(1),
+    MEDIUM(2),
+    HIGH(3),
+    CRITICAL(4);
+
+    @Getter
+    private final int value;
+
+    BusinessPriority(final int value) {
+        this.value = value;
+    }
     /**
      * Get the priority based on the string type.
      * @param type

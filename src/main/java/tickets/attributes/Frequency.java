@@ -1,11 +1,19 @@
 package tickets.attributes;
 
-public enum Frequency {
-    RARE,
-    OCCASIONAL,
-    FREQUENT,
-    ALWAYS;
+import lombok.Getter;
 
+public enum Frequency {
+    RARE(1),
+    OCCASIONAL(2),
+    FREQUENT(3),
+    ALWAYS(4);
+
+    @Getter
+    private final int value;
+
+    Frequency(final int value) {
+        this.value = value;
+    }
     /**
      * Get a new frequency value based on the specified type string.
      * @param type

@@ -1,5 +1,6 @@
 package tickets;
 
+import lombok.Getter;
 import tickets.attributes.BusinessPriority;
 import tickets.attributes.BusinessValue;
 import tickets.attributes.CustomerDemand;
@@ -7,6 +8,7 @@ import tickets.attributes.ExpertiseArea;
 
 import java.time.LocalDate;
 
+@Getter
 public final class FeatureRequest extends Ticket {
     private BusinessValue businessValue;
     private CustomerDemand customerDemand;
