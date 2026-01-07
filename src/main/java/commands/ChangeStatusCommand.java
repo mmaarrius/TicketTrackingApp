@@ -14,6 +14,8 @@ import tickets.actions.StatusChangedAction;
 import tickets.attributes.Status;
 import users.Role;
 
+import java.time.LocalDate;
+
 public final class ChangeStatusCommand extends Command {
     public ChangeStatusCommand(final ObjectMapper mapper) {
         super(mapper);
@@ -46,6 +48,14 @@ public final class ChangeStatusCommand extends Command {
         Ticket ticket = simulation.findTicketById(input.getTicketID());
         Status initial = ticket.getStatus();
         ticket.increaseStatus();
+
+        // Set end date if the ticket was resolved
+        if (ticket.getStatus().equals(Status.CLOSED)
+        || ticket.getStatus().equals(Status.RESOLVED)) {
+            ticket.setSolvedAt(LocalDate.parse(input.getTimestamp()));
+        }
+
+        // Add command to history
         ticket.addAction(new StatusChangedAction(input.getUsername(),
                 input.getTimestamp(),
                 initial.toString(),
@@ -56,7 +66,6 @@ public final class ChangeStatusCommand extends Command {
         if (!milestone.hasTicketsForWork()) {
             simulation.closeMilestone(milestone, input);
         }
-
 
         return null;
     }

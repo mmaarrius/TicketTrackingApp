@@ -48,8 +48,11 @@ public final class AssignTicketCmd extends Command {
         Developer dev = (Developer) simulation.findUserByName(input.getUsername());
         Ticket ticket = simulation.findTicketById(input.getTicketID());
 
+        // Change the assigning values of the ticket
         ticket.setAssignedAt(LocalDate.parse(input.getTimestamp()));
         ticket.setAssignedTo(input.getUsername());
+
+        // Add the ticket to the developer tickets
         dev.addToAssignTickets(ticket);
 
 
@@ -57,6 +60,7 @@ public final class AssignTicketCmd extends Command {
         ticket.addAction(new AssignedAction(input.getUsername(), input.getTimestamp()));
         ticket.addAction(new StatusChangedAction(input.getUsername(),
                 input.getTimestamp(), Status.OPEN.toString(), Status.IN_PROGRESS.toString()));
+
         return null;
     }
 }
