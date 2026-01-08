@@ -2,6 +2,7 @@ package reports;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.Getter;
 import simulation.TicketTrackingSim;
 import tickets.Bug;
 import tickets.FeatureRequest;
@@ -12,9 +13,10 @@ import tickets.attributes.BusinessPriority;
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 public abstract class MetricReport implements Report {
     protected static final double MAX_SCORE = 100.0;
-    protected int totalTickets = 0;
+    protected int totalEligibleTickets = 0;
     protected int[] ticketsByType = new int[3];
     protected int[] ticketsByPriority = new int[BusinessPriority.values().length];
     // Each report type implements its own calculation and interpretation logic
@@ -47,7 +49,7 @@ public abstract class MetricReport implements Report {
             if (!checkTicket(ticket)) {
                 continue;
             }
-            totalTickets++;
+            totalEligibleTickets++;
 
             ticketsByPriority[ticket.getBusinessPriority().ordinal()]++;
 
@@ -142,7 +144,7 @@ public abstract class MetricReport implements Report {
     protected ObjectNode basicReportJSON(final ObjectMapper mapper) {
         ObjectNode reportNode = mapper.createObjectNode();
 
-        reportNode.put("totalTickets", totalTickets);
+        reportNode.put("totalTickets", totalEligibleTickets);
 
         ObjectNode typeNode = mapper.createObjectNode();
         typeNode.put("BUG", ticketsByType[0]);
@@ -161,11 +163,5 @@ public abstract class MetricReport implements Report {
         return reportNode;
     }
 
-    /**
-     * Retrieves report as json.
-     * @param mapper
-     * @return
-     */
-    @Override
-    public abstract ObjectNode toJSON(ObjectMapper mapper);
+
 }

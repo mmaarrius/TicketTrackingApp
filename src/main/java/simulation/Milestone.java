@@ -64,7 +64,8 @@ public final class Milestone implements Subject {
     public static Milestone createMilestone(final TicketTrackingSim sim,
                                             final String name, final List<String> blockingFor,
                                             final String createdAt, final String dueDate,
-                                            final List<Ticket> tickets, final List<String> assignedDevs,
+                                            final List<Ticket> tickets,
+                                            final List<String> assignedDevs,
                                             final String createdBy) {
         Milestone milestone = new Milestone(name, blockingFor, createdAt,
                 dueDate, tickets, assignedDevs, createdBy);

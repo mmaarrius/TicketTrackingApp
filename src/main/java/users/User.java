@@ -30,12 +30,12 @@ public abstract class User implements Observer {
     }
 
     @Override
-    public void update(final String status) {
+    public final void update(final String status) {
         notifications.add(status);
     }
 
     @Override
-    public void clearNotifications() {
+    public final void clearNotifications() {
         notifications.clear();
     }
 

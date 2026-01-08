@@ -2,6 +2,7 @@ package reports;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import lombok.Getter;
 import simulation.TicketTrackingSim;
 import tickets.Bug;
 import tickets.FeatureRequest;
@@ -9,6 +10,7 @@ import tickets.Ticket;
 import tickets.UIFeedback;
 import tickets.attributes.Status;
 
+@Getter
 public final class TicketRiskReport extends MetricReport {
     private static final int BUG_MAX_VAL = 12;
     private static final int FEATURE_MAX_VAL = 20;
@@ -50,13 +52,18 @@ public final class TicketRiskReport extends MetricReport {
     public ObjectNode toJSON(final ObjectMapper mapper) {
         ObjectNode reportNode = basicReportJSON(mapper);
 
+        reportNode.set("riskByType", specificJsonDetails(mapper));
+
+        return reportNode;
+    }
+
+    public ObjectNode specificJsonDetails(final ObjectMapper mapper) {
         ObjectNode riskNode = mapper.createObjectNode();
         riskNode.put("BUG", riskValueToString(typeScores[0]));
         riskNode.put("FEATURE_REQUEST", riskValueToString(typeScores[1]));
         riskNode.put("UI_FEEDBACK", riskValueToString(typeScores[2]));
-        reportNode.set("riskByType", riskNode);
 
-        return reportNode;
+        return riskNode;
     }
 
     /**
