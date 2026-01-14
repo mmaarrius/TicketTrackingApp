@@ -72,9 +72,9 @@ public abstract class MetricReport implements Report {
             }
         }
 
-        typeScores[0] = calculateAverageImpact(bugScores);
-        typeScores[1] = calculateAverageImpact(featureScores);
-        typeScores[2] = calculateAverageImpact(feedbackScores);
+        typeScores[0] = round(calculateAverageImpact(bugScores));
+        typeScores[1] = round(calculateAverageImpact(featureScores));
+        typeScores[2] = round(calculateAverageImpact(feedbackScores));
     }
 
     /**
@@ -112,7 +112,7 @@ public abstract class MetricReport implements Report {
      * @return
      */
     protected double calculateImpactFinal(final double baseScore, final double maxValue) {
-        return round(Math.min(MAX_SCORE, (baseScore * MAX_SCORE) / maxValue));
+        return Math.min(MAX_SCORE, (baseScore * MAX_SCORE) / maxValue);
     }
 
     /**
@@ -129,7 +129,7 @@ public abstract class MetricReport implements Report {
      * @param value
      * @return
      */
-    private double round(final Double value) {
+    protected double round(final Double value) {
         if (value == null || value.isNaN()) {
             return 0.0;
         }

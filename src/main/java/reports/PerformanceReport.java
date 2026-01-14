@@ -11,7 +11,8 @@ import users.Developer;
 import users.Manager;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public final class PerformanceReport implements Report {
@@ -29,9 +30,11 @@ public final class PerformanceReport implements Report {
     }
 
     @Override
-    public void generate(TicketTrackingSim simulation) {
+    public void generate(final TicketTrackingSim simulation) {
         Manager manager = (Manager) simulation.findUserByName(managerName);
-        if (manager == null) return;
+        if (manager == null) {
+            return;
+        }
 
         LocalDate current = LocalDate.parse(currTime);
         LocalDate lastMonthDate = current.minusMonths(1);
@@ -45,7 +48,9 @@ public final class PerformanceReport implements Report {
 
         for (String devName : sortedSubNames) {
             Developer dev = (Developer) simulation.findUserByName(devName);
-            if (dev == null) continue;
+            if (dev == null) {
+                continue;
+            }
 
             // Get the tickets resolved by the dev
             List<Ticket> closedTickets = simulation.getTickets().stream()
@@ -68,8 +73,8 @@ public final class PerformanceReport implements Report {
                 for (Ticket t : closedTickets) {
                     totalDays += ChronoUnit.DAYS.between(t.getAssignedAt(), t.getSolvedAt()) + 1;
 
-                    if (t.getBusinessPriority().name().equals("HIGH") ||
-                            t.getBusinessPriority().name().equals("CRITICAL")) {
+                    if (t.getBusinessPriority().name().equals("HIGH")
+                            || t.getBusinessPriority().name().equals("CRITICAL")) {
                         highPriorityCount++;
                     }
 
@@ -77,6 +82,7 @@ public final class PerformanceReport implements Report {
                         case "BUG" -> bugs++;
                         case "FEATURE_REQUEST" -> features++;
                         case "UI_FEEDBACK" -> ui++;
+                        default -> { }
                     }
                 }
 
@@ -86,8 +92,11 @@ public final class PerformanceReport implements Report {
                 // Compute the score based on the dev seniority
                 score = switch (dev.getSeniority()) {
                     case JUNIOR -> Math.max(0, 0.5 * closedTickets.size() - diversity) + 5;
-                    case MID -> Math.max(0, 0.5 * closedTickets.size() + 0.7 * highPriorityCount - 0.3 * avgResTime) + 15;
-                    case SENIOR -> Math.max(0, 0.5 * closedTickets.size() + 1.0 * highPriorityCount - 0.5 * avgResTime) + 30;
+                    case MID -> Math.max(0, 0.5 * closedTickets.size()
+                            + 0.7 * highPriorityCount - 0.3 * avgResTime)
+                            + 15;
+                    case SENIOR -> Math.max(0, 0.5 * closedTickets.size()
+                            + 1.0 * highPriorityCount - 0.5 * avgResTime) + 30;
                 };
             }
 
@@ -108,24 +117,47 @@ public final class PerformanceReport implements Report {
         }
     }
 
-    public static double averageResolvedTicketType(int bug, int feature, int ui) {
+    /**
+     * Calculates the arithmetic mean of three different types of resolved tickets.
+     * @param bug
+     * @param feature
+     * @param ui
+     * @return
+     */
+    public static double averageResolvedTicketType(final int bug, final int feature, final int ui) {
         return (bug + feature + ui) / 3.0;
     }
 
-    public static double standardDeviation(int bug, int feature, int ui) {
+    /**
+     * Calculates standard deviation.
+     * @param bug
+     * @param feature
+     * @param ui
+     * @return
+     */
+    public static double standardDeviation(final int bug, final int feature, final int ui) {
         double mean = averageResolvedTicketType(bug, feature, ui);
         double variance = (Math.pow(bug - mean, 2) + Math.pow(feature - mean, 2) + Math.pow(ui - mean, 2)) / 3.0;
         return Math.sqrt(variance);
     }
 
-    public static double ticketDiversityFactor(int bug, int feature, int ui) {
+    /**
+     * Calculates tickets diversity.
+     * @param bug
+     * @param feature
+     * @param ui
+     * @return
+     */
+    public static double ticketDiversityFactor(final int bug, final int feature, final int ui) {
         double mean = averageResolvedTicketType(bug, feature, ui);
-        if (mean == 0) return 0.0;
+        if (mean == 0) {
+            return 0.0;
+        }
         return standardDeviation(bug, feature, ui) / mean;
     }
 
     @Override
-    public ObjectNode toJSON(ObjectMapper mapper) {
+    public ObjectNode toJSON(final ObjectMapper mapper) {
         ObjectNode root = mapper.createObjectNode();
         ArrayNode reportArray = root.putArray("report");
         reportData.forEach(reportArray::add);

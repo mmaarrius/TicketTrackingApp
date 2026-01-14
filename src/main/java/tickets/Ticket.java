@@ -14,8 +14,6 @@ import tickets.attributes.Status;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Deque;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Iterator;
 
@@ -33,7 +31,7 @@ public abstract class Ticket {
     protected LocalDate solvedAt;
     protected String assignedTo;
     protected String reportedBy;
-    protected Deque<Comment> commentsStack = new LinkedList<>();
+    protected List<Comment> comments = new ArrayList<>();
     protected Milestone parentMilestone;
     protected List<Action> history = new ArrayList<>();
 
@@ -104,7 +102,7 @@ public abstract class Ticket {
      * @return
      */
     public ArrayNode commentsToJSON() {
-        return new ObjectMapper().valueToTree(this.commentsStack);
+        return new ObjectMapper().valueToTree(this.comments);
     }
 
     /**
@@ -135,7 +133,7 @@ public abstract class Ticket {
      * @param comment
      */
     public void addComment(final Comment comment) {
-        commentsStack.push(comment);
+        comments.add(comment);
     }
 
     /**
@@ -143,7 +141,7 @@ public abstract class Ticket {
      * @param username
      */
     public void removeLastCommentOfUser(final String username) {
-        Iterator<Comment> it = commentsStack.iterator();
+        Iterator<Comment> it = comments.iterator();
         Comment target = null;
 
         while (it.hasNext()) {
@@ -155,7 +153,7 @@ public abstract class Ticket {
         }
 
         if (target != null) {
-            commentsStack.remove(target);
+            comments.remove(target);
         }
     }
 

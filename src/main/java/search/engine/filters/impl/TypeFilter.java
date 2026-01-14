@@ -2,7 +2,6 @@ package search.engine.filters.impl;
 
 import fileio.CommandInput;
 import search.engine.SearchContext;
-import search.engine.filters.Filter;
 import tickets.Ticket;
 import users.Role;
 

@@ -30,6 +30,11 @@ public final class Developer extends User {
         userStrategy = new DeveloperStrategy();
     }
 
+    /**
+     * The dev will work on this ticket. Add to
+     * the tickets the dev is also working to.
+     * @param ticket
+     */
     public void addToAssignTickets(final Ticket ticket) {
         ticket.setStatus(Status.IN_PROGRESS);
         assignedTickets.add(ticket);

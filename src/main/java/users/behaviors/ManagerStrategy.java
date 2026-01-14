@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 
 public final class ManagerStrategy implements Strategy {
@@ -88,7 +88,7 @@ public final class ManagerStrategy implements Strategy {
         );
 
         // Filter the histories [no filter]
-        Map<Ticket, List<Action>> visibleHistories = new HashMap<>();
+        Map<Ticket, List<Action>> visibleHistories = new LinkedHashMap<>();
         visibleTickets.forEach(ticket -> {
             visibleHistories.put(ticket, ticket.getHistory());
         });

@@ -1,9 +1,19 @@
 package factories;
 
 import search.engine.filters.Filter;
-import search.engine.filters.impl.*;
+import search.engine.filters.impl.BusinessPriorityFilter;
+import search.engine.filters.impl.CreatedAfterFilter;
+import search.engine.filters.impl.PerformanceScoreAboveFilter;
+import search.engine.filters.impl.PerformanceScoreBelowFilter;
+import search.engine.filters.impl.CreatedAtFilter;
+import search.engine.filters.impl.CreatedBeforeFilter;
+import search.engine.filters.impl.AvailableForAssignmentFilter;
+import search.engine.filters.impl.KeywordsFilter;
+import search.engine.filters.impl.ExpertiseAreaFilter;
+import search.engine.filters.impl.TypeFilter;
+import search.engine.filters.impl.SeniorityFilter;
 
-public class FilterFactory implements Factory<String, Filter<?>> {
+public final class FilterFactory implements Factory<String, Filter<?>> {
     @Override
     public Filter<?> create(final String filterName) {
         return switch (filterName) {

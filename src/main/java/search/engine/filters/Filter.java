@@ -24,5 +24,5 @@ public interface Filter<SoughtObj> {
      * @param userRole
      * @return
      */
-    boolean isUserAllowed(final Role userRole);
+    boolean isUserAllowed(Role userRole);
 }

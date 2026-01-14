@@ -21,9 +21,9 @@ import java.util.List;
  * generates outputs, and writes them to a file
  */
 public class App {
-  private static final String inputUserFile = "input/database/users.json";
+  private static final String INPUT_USER_FILE = "input/database/users.json";
 
-  private static final ObjectWriter writer = new ObjectMapper().writer().withDefaultPrettyPrinter();
+  private static final ObjectWriter WRITER = new ObjectMapper().writer().withDefaultPrettyPrinter();
 
   /**
    * Runs the application: reads commands from an input file,
@@ -50,7 +50,7 @@ public class App {
     CommandsLoader commandsLoader;
 
     try {
-      usersLoader = new UsersLoader(inputUserFile);
+      usersLoader = new UsersLoader(INPUT_USER_FILE);
     } catch (IOException e) {
       System.out.println("Users loading failed!");
       return;
@@ -106,7 +106,7 @@ public class App {
     try {
       File outputFile = new File(outputPath);
       outputFile.getParentFile().mkdirs();
-      writer.withDefaultPrettyPrinter().writeValue(outputFile, outputs);
+      WRITER.withDefaultPrettyPrinter().writeValue(outputFile, outputs);
     } catch (IOException e) {
       System.out.println("error writing to output file: " + e.getMessage());
     }

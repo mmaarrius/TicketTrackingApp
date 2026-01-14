@@ -33,6 +33,7 @@ public final class Milestone implements Subject {
     private List<Observer> observers;
 
     private static final int TICKETS_PRIORITY_DURATION_DAYS = 3;
+    private static final double MAX_SCORE = 100.0;
 
     private Milestone(final String name, final List<String> blockingFor, final String createdAt,
                      final String dueDate, final List<Ticket> tickets,
@@ -110,12 +111,16 @@ public final class Milestone implements Subject {
     }
 
     @Override
-    public void notify(final String status) {
+    public void notify(final String st) {
         for (Observer o : observers) {
-            o.update(status);
+            o.update(st);
         }
     }
 
+    /**
+     * Transforms the milestone into readable JSON format.
+     * @return
+     */
     public ObjectNode toJson() {
         List<Integer> openTickets = tickets.stream()
                 .filter(t -> t.getStatus() != Status.CLOSED)
@@ -216,7 +221,7 @@ public final class Milestone implements Subject {
             }
         }
 
-        return (double) Math.round((closedTickets / tickets.size()) * 100.0) / 100.0;
+        return (double) Math.round((closedTickets / tickets.size()) * MAX_SCORE) / MAX_SCORE;
     }
 
     private int calculateDaysBetween(final String smaller, final String bigger) {
@@ -266,6 +271,9 @@ public final class Milestone implements Subject {
         }
     }
 
+    /**
+     * Blocks the milestone. Automated changes will be stopped.
+     */
     public void block() {
         isBlocked = true;
     }
@@ -285,7 +293,7 @@ public final class Milestone implements Subject {
             + " All active tickets are now CRITICAL.");
         } else {
             notify("Milestone " + name + " is now unblocked as ticket "
-            + lastTicketId + " has been closed.");
+            + lastTicketId + " has been CLOSED.");
         }
     }
 

@@ -57,6 +57,11 @@ public final class TicketRiskReport extends MetricReport {
         return reportNode;
     }
 
+    /**
+     * Adds the specific details of every report.
+     * @param mapper
+     * @return
+     */
     public ObjectNode specificJsonDetails(final ObjectMapper mapper) {
         ObjectNode riskNode = mapper.createObjectNode();
         riskNode.put("BUG", riskValueToString(typeScores[0]));

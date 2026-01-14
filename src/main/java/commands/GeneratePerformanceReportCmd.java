@@ -8,11 +8,10 @@ import commands.validators.UserRoleValidation;
 import fileio.CommandInput;
 import reports.PerformanceReport;
 import simulation.TicketTrackingSim;
-import users.Manager;
 import users.Role;
 
-public class GeneratePerformanceReportCmd extends Command {
-    public GeneratePerformanceReportCmd(ObjectMapper mapper) {
+public final class GeneratePerformanceReportCmd extends Command {
+    public GeneratePerformanceReportCmd(final ObjectMapper mapper) {
         super(mapper);
     }
 
@@ -28,15 +27,16 @@ public class GeneratePerformanceReportCmd extends Command {
     }
 
     @Override
-    public ObjectNode execute(TicketTrackingSim simulation, CommandInput input) {
-        ObjectNode finalOutput = createOutputWithDefaultDetails(input); // Acesta pune deja command, username, timestamp
+    public ObjectNode execute(final TicketTrackingSim simulation, final CommandInput input) {
+        ObjectNode finalOutput = createOutputWithDefaultDetails(input);
         String validationError = validationChain.validate(simulation, input);
 
         if (validationError != null) {
             return finalOutput.put("error", validationError);
         }
 
-        PerformanceReport report = new PerformanceReport(simulation, input.getUsername(), input.getTimestamp());
+        PerformanceReport report = new PerformanceReport(simulation,
+                input.getUsername(), input.getTimestamp());
 
         ArrayNode reportArray = finalOutput.putArray("report");
 

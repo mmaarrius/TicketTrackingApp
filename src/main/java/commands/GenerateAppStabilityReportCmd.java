@@ -36,8 +36,6 @@ public final class GenerateAppStabilityReportCmd extends Command {
 
         finalOutput.set("report", new AppStabilityReport(simulation).toJSON(mapper));
 
-        // TODO: Stop the application if it is STABLE
-
         return finalOutput;
     }
 }

@@ -28,14 +28,15 @@ public final class ResolutionEfficiencyReport extends MetricReport {
 
     @Override
     Double calculateScore(final Bug bug) {
-        int brut = (bug.getFrequency().getValue() + bug.getSeverity().getValue())
-                * 10 / calculateDaysToRezolve(bug);
+        double brut = (bug.getFrequency().getValue() + bug.getSeverity().getValue())
+                * 10.0 / calculateDaysToRezolve(bug);
         return calculateImpactFinal(brut, bugMaxValue);
     }
 
     @Override
     public Double calculateScore(final FeatureRequest feature) {
-        int brut = (feature.getBusinessValue().getValue() + feature.getCustomerDemand().getValue())
+        double brut = (double) (feature.getBusinessValue().getValue()
+                + feature.getCustomerDemand().getValue())
                 / calculateDaysToRezolve(feature);
 
         return calculateImpactFinal(brut, featureMaxValue);
@@ -43,7 +44,8 @@ public final class ResolutionEfficiencyReport extends MetricReport {
 
     @Override
     public Double calculateScore(final UIFeedback feedback) {
-        int brut = (feedback.getUsabilityScore() + feedback.getBusinessValue().getValue())
+        double brut = (double) (feedback.getUsabilityScore()
+                + feedback.getBusinessValue().getValue())
                 / calculateDaysToRezolve(feedback);
 
         return calculateImpactFinal(brut, feedbackMaxValue);
