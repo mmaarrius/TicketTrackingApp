@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.Getter;
+import lombok.Setter;
 import simulation.functionalities.notify.Observer;
 import simulation.functionalities.notify.Subject;
 import tickets.Ticket;
@@ -24,6 +25,7 @@ public final class Milestone implements Subject {
     private final List<Ticket> tickets;
     private final List<String> assignedDevs;
     private final String createdBy;
+    @Setter
     private MilestoneStatus status;
     private boolean isBlocked;
     private int daysUntilDue;

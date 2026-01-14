@@ -254,5 +254,7 @@ public final class TicketTrackingSim {
 
             blockedMst.unblock(input.getTicketID(), input.getTimestamp());
         }
+        milestone.regularlyUpdate(input.getTimestamp());
+        milestone.setStatus(MilestoneStatus.COMPLETED);
     }
 }
