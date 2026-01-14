@@ -47,6 +47,8 @@ public final class SearchCmd extends Command {
 
         if (input.getFilters().getSearchType().equals("TICKET")) {
             SearchEngine<Ticket> ticketSearchEngine = simulation.getTicketSearchEngine();
+            SearchContext context = ticketSearchEngine.getContext();
+            context.reset();
 
             // Search through the tickets
             List<Ticket> ticketsFound = ticketSearchEngine.searchObj(
@@ -55,7 +57,6 @@ public final class SearchCmd extends Command {
             );
 
             // Create the output
-            SearchContext context = ticketSearchEngine.getContext();
             ArrayNode results = mapper.createArrayNode();
             for (Ticket ticket : ticketsFound) {
                 ObjectNode ticketOutput = ticket.toJSON();
@@ -65,14 +66,15 @@ public final class SearchCmd extends Command {
                 ticketOutput.remove("assignedTo");
                 ticketOutput.remove("comments");
 
-                if (input.getFilters().getKeywords() != null) {
-                    ticketOutput.putPOJO("matchingWords", context.getMatchingWords(ticket));
+                if (user.getRole().equals(Role.MANAGER)) {
+                    ticketOutput.putPOJO("matchingWords", context.getObjMatchingWords(ticket));
                 }
                 results.add(ticketOutput);
             }
             return finalOutput.putPOJO("results", results);
         } else {
             SearchEngine<Developer> devSearchEngine = simulation.getDevSearchEngine();
+            devSearchEngine.getContext().reset();
 
             // Search through developers
             List<Developer> devsFound = devSearchEngine.searchObj(

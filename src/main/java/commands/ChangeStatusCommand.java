@@ -50,8 +50,7 @@ public final class ChangeStatusCommand extends Command {
         ticket.increaseStatus();
 
         // Set end date if the ticket was resolved
-        if (ticket.getStatus().equals(Status.CLOSED)
-        || ticket.getStatus().equals(Status.RESOLVED)) {
+        if (ticket.getStatus().equals(Status.RESOLVED)) {
             ticket.setSolvedAt(LocalDate.parse(input.getTimestamp()));
         }
 

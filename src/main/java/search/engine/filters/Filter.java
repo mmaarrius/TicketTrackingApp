@@ -2,6 +2,7 @@ package search.engine.filters;
 
 import fileio.CommandInput;
 import search.engine.SearchContext;
+import users.Role;
 
 /**
  * Generic interface for filtering search results.
@@ -16,4 +17,12 @@ public interface Filter<SoughtObj> {
      * @return
      */
     boolean check(SoughtObj obj, CommandInput input, SearchContext context);
+
+    /**
+     * This method checks if the filter can
+     * be used by the current user.
+     * @param userRole
+     * @return
+     */
+    boolean isUserAllowed(final Role userRole);
 }

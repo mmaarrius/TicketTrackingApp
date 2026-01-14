@@ -36,7 +36,14 @@ public final class SearchContext {
      * @param obj
      * @return
      */
-    public List<String> getMatchingWords(final Object obj) {
+    public List<String> getObjMatchingWords(final Object obj) {
         return matchingWords.getOrDefault(obj, List.of());
+    }
+
+    /**
+     * Reset the context of searching.
+     */
+    public void reset() {
+        matchingWords.clear();
     }
 }

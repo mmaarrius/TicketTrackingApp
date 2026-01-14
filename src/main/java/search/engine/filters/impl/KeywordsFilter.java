@@ -2,16 +2,18 @@ package search.engine.filters.impl;
 
 import fileio.CommandInput;
 import search.engine.SearchContext;
-import search.engine.filters.Filter;
 import tickets.Ticket;
+import users.Role;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 
-public final class KeywordsFilter implements Filter<Ticket> {
-
+public final class KeywordsFilter extends BasicFilter<Ticket> {
+    public KeywordsFilter() {
+        allowedUsers.add(Role.MANAGER);
+    }
 
     @Override
     public boolean check(final Ticket ticket, final CommandInput input,

@@ -32,6 +32,7 @@ public final class CommandFactory implements Factory<String, Command> {
             case "generateTicketRiskReport" -> new GenerateTicketRiskReportCmd(mapper);
             case "generateResolutionEfficiencyReport" -> new GenerateResolutionEfficiencyReportCmd(mapper);
             case "appStabilityReport" -> new GenerateAppStabilityReportCmd(mapper);
+            case "generatePerformanceReport" -> new GeneratePerformanceReportCmd(mapper);
             default -> new DefaultCmd(mapper);
         };
     }

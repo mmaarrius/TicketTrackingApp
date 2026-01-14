@@ -1,5 +1,6 @@
 package users;
 
+import lombok.Setter;
 import simulation.Milestone;
 import simulation.functionalities.notify.Observer;
 import tickets.actions.Action;
@@ -19,6 +20,7 @@ public abstract class User implements Observer {
     protected String email;
     protected Role role;
     protected Strategy userStrategy;
+    @Setter
     protected double performanceScore;
     protected List<String> notifications;
 

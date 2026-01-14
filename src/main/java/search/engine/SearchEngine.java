@@ -6,6 +6,7 @@ import factories.FilterFactory;
 import fileio.CommandInput;
 import lombok.Getter;
 import search.engine.filters.Filter;
+import users.User;
 
 import java.util.ArrayList;
 import java.util.Iterator;
@@ -18,7 +19,7 @@ import java.util.Map;
  */
 public final class SearchEngine<SoughtObj> {
     @Getter
-    private final SearchContext context;
+    private SearchContext context;
 
     public SearchEngine(final SearchContext context) {
         this.context = context;
@@ -31,6 +32,7 @@ public final class SearchEngine<SoughtObj> {
      */
     private List<Filter<SoughtObj>> getFilters(final CommandInput input) {
         FilterFactory factory = context.getSimulation().getFilterFactory();
+        User user = context.getSimulation().findUserByName(input.getUsername());
 
         ObjectMapper mapper = new ObjectMapper();
 
@@ -51,7 +53,7 @@ public final class SearchEngine<SoughtObj> {
                     && !value.isNull()
                     && !value.isMissingNode()) {
                 Filter<SoughtObj> filter = (Filter<SoughtObj>) factory.create(key);
-                if (filter != null) {
+                if (filter != null && filter.isUserAllowed(user.getRole())) {
                     activeFilters.add(filter);
                 }
             }
