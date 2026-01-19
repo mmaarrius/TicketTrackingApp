@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
 
 public final class DeveloperStrategy implements Strategy {
@@ -75,7 +75,7 @@ public final class DeveloperStrategy implements Strategy {
         );
 
         // Get the history of every ticket up until de-assigning of dev
-        Map<Ticket, List<Action>> visibleHistories = new HashMap<>();
+        Map<Ticket, List<Action>> visibleHistories = new LinkedHashMap<>();
         visibleHistoryTickets.forEach(ticket -> {
             List<Action> visibleHistory = new ArrayList<>();
             for (Action action : ticket.getHistory()) {

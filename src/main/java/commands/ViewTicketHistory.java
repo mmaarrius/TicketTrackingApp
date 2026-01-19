@@ -35,6 +35,12 @@ public final class ViewTicketHistory extends Command {
     @Override
     public ObjectNode execute(final TicketTrackingSim simulation,
                               final CommandInput input) {
+        String validationError = validationChain.validate(simulation, input);
+        if (validationError != null) {
+            return createOutputWithDefaultDetails(input)
+                    .put("error", validationError);
+        }
+
         User user = simulation.findUserByName(input.getUsername());
 
         Map<Ticket, List<Action>> sortedTickets = user.getVisibleHistories(simulation);

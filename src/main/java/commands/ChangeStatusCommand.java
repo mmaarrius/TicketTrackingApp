@@ -62,7 +62,7 @@ public final class ChangeStatusCommand extends Command {
 
         // Close the milestone if this was the last ticket
         Milestone milestone = ticket.getParentMilestone();
-        if (!milestone.hasTicketsForWork()) {
+        if (milestone != null && !milestone.hasTicketsForWork()) {
             simulation.closeMilestone(milestone, input);
         }
 
