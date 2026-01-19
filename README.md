@@ -1,284 +1,85 @@
 # Bug Tracker Pro
 
-A ticket tracking system designed for managing software bugs, feature requests
-and UI feedback. This Java-based application demonstrates the use of multiple
-design patterns and robust environment for tracking and managing development tickets.
+## Introduction
 
-## Overview
+For this project, I built a ticket tracking system that simulates how software teams manage bugs, feature requests, and UI feedback. The main goal was to apply various design patterns I learned in class and create a well-structured, maintainable codebase.
 
-Bug Tracker Pro simulates a complete ticket tracking workflow where:
-- **Reporters** can submit tickets (bugs, feature requests, UI feedback)
-- **Developers** work on assigned tickets based on expertise and seniority
-- **Managers** oversee milestones and team performance
-- The system generates comprehensive reports and metrics
+## What the Application Does
+
+The system simulates a complete bug tracking workflow:
+- Reporters submit tickets for bugs, feature requests, or UI improvements
+- Developers get assigned to tickets based on their expertise and experience level
+- Managers create milestones and oversee the team's progress
+- The system tracks everything and can generate various reports and metrics
+
+I tried to make it as realistic as possible, with proper validation, undo operations, and a notification system that keeps everyone in the loop.
 
 ---
 
 ## Project Structure
 
-```
-src/main/java/
-├── commands/           # Command implementations (Command Pattern)
-│   └── validators/     # Validation chain (Chain of Responsibility)
-├── factories/          # Object creation (Factory Pattern)
-├── fileio/             # Input/Output handling
-├── main/               # Application entry point
-├── reports/            # Report generation (Template Method)
-├── search/
-│   └── engine/         # Search functionality
-│       └── filters/    # Search filters (Strategy Pattern)
-├── simulation/         # Core simulation logic
-│   └── functionalities/
-│       └── notify/     # Notification system (Observer Pattern)
-├── tickets/            # Ticket domain models
-│   ├── actions/        # Ticket history actions
-│   └── attributes/     # Ticket enums and attributes
-└── users/              # User domain models
-    └── behaviors/      # User behavior strategies (Strategy Pattern)
-```
+I organized the code into several packages, each with a clear responsibility:
+
+- **commands** - All the operations users can perform (report ticket, assign, comment, etc.)
+- **factories** - Classes that create objects (tickets, users, commands)
+- **fileio** - Handles reading input and writing output
+- **reports** - Generates various metrics and reports
+- **search** - Search functionality with filters
+- **simulation** - The core logic that ties everything together
+- **tickets** - The ticket domain (Bug, FeatureRequest, UIFeedback)
+- **users** - User types (Developer, Reporter, Manager)
 
 ---
 
-## Design Patterns
+## Design Patterns Used
 
-### 1. **Factory Pattern**
+### Factory Pattern
 
-Used for creating objects without exposing instantiation logic.
+I used factories throughout the project to handle object creation. Instead of using `new` everywhere, I have dedicated factory classes that know how to create tickets, users, commands, and search filters. This makes the code cleaner and easier to extend - if I need a new ticket type, I just update the factory.
 
-**Implementation:**
-- `Factory<I, O>` - Generic factory interface
-- `CommandFactory` - Creates Command objects based on command name
-- `TicketFactory` - Creates different ticket types (Bug, FeatureRequest, UIFeedback)
-- `UserFactory` - Creates different user types (Developer, Reporter, Manager)
-- `FilterFactory` - Creates search filter instances
+### Command Pattern
 
-```java
-public interface Factory<I, O> {
-    O create(I input);
-}
-```
+Every user action (like reporting a ticket, assigning it to someone, or adding a comment) is wrapped in a command object. This was really useful because:
+- Each command knows how to validate itself
+- Commands can be easily extended
+- Undo operations become straightforward - I just create an "undo" version of each command
 
----
+### Chain of Responsibility Pattern
 
-### 2. **Command Pattern**
+For validation, I built a chain of validators. Each validator checks one specific thing (does the user exist? do they have permission? is the ticket valid?) and passes the request to the next validator if everything is okay. This way I can mix and match validators for different commands without duplicating code.
 
-Encapsulates requests as objects, allowing parameterization and queuing.
+### Builder Pattern
 
-**Implementation:**
-- `Command` - Abstract base class for all commands
-- Concrete commands: `ReportTicketCmd`, `AssignTicketCmd`, `ChangeStatusCommand`, etc.
-- Undo support: `UndoAssignTicketCmd`, `UndoAddCommentCmd`, `UndoChangeStatusCmd`
+Tickets have a lot of optional fields, so I used the Builder pattern to construct them. This makes ticket creation much more readable and lets me set only the fields I need without having constructors with 15 parameters.
 
-```java
-public abstract class Command {
-    protected abstract void setAllowedUsers();
-    protected abstract void setValidationChain();
-    public abstract ObjectNode execute(TicketTrackingSim simulation, CommandInput input);
-}
-```
+### Strategy Pattern
 
----
+**User behaviors** - Developers, Reporters, and Managers see different things in the system. Instead of using lots of if-else statements, each user type has its own strategy that defines what tickets and milestones they can see.
 
-### 3. **Chain of Responsibility Pattern**
+### Observer Pattern
 
-Passes requests along a chain of handlers for validation.
+Milestones notify all assigned developers when something changes. Developers "subscribe" to milestones they're working on, and when the milestone status updates, everyone gets notified automatically. This keeps the notification logic separate from the milestone logic.
 
-**Implementation:**
-- `CommandValidator` - Abstract validator base class
-- Multiple validators that can be chained together
+### Template Method Pattern
 
-```java
-public abstract class CommandValidator {
-    protected CommandValidator nextValidator;
-    
-    public CommandValidator setNextValidator(final CommandValidator next) {
-        this.nextValidator = next;
-        return nextValidator;
-    }
-    
-    public abstract String validate(TicketTrackingSim simulation, CommandInput input);
-}
-```
+For generating reports, I created an abstract class that defines the general structure of how reports are generated. Specific reports (like customer impact or ticket risk) just override the parts that are different. This avoids duplicating the common logic.
 
-**Validators:**
-- `InvalidUserValidation` - Checks if user exists
-- `UserRoleValidation` - Validates user role permissions
-- `TestingPhaseValidator` - Ensures correct project phase
-- `TicketExistsValidation` - Verifies ticket existence
-- `SeniorityCompatibilityValidation` - Checks developer seniority level
-- `ExpertiseCompatibilityValidation` - Validates expertise match
-- `AnonymousReportValidation` - Handles anonymous ticket rules
-- And many more...
+## Implementation Notes
+
+The core of the application is the simulation class that manages everything - users, tickets, milestones, and the current date. Commands interact with this simulation to perform operations.
+
+For error handling, I made sure to validate everything before executing commands and return meaningful error messages when something goes wrong.
 
 ---
 
-### 4. **Builder Pattern**
+## What I Learned
 
-Separates construction of complex objects from their representation.
+This project helped me understand when and why to use different design patterns. It's not about using patterns for the sake of it - each one solved a real problem:
+- Factory made object creation consistent
+- Command made actions reversible
+- Chain of Responsibility kept validation modular
+- Strategy eliminated lots of conditional logic
+- Observer decoupled notifications from business logic
+- Template Method reduced code duplication in reports
 
-**Implementation:**
-- `TicketBuilder<T, B>` - Generic abstract builder
-- `Bug.BugBuilder` - Builds Bug tickets
-- `FeatureRequest.FeatureRequestBuilder` - Builds feature requests
-- `UIFeedback.UIFeedbackBuilder` - Builds UI feedback tickets
-
-**Usage:**
-```java
-new Bug.BugBuilder(id, type, title, priority, expertiseArea, reportedBy, date,
-        expectedBehavior, actualBehavior, frequency, severity)
-    .description(input.getDescription())
-    .environment(input.getEnvironment())
-    .errorCode(input.getErrorCode())
-    .build();
-```
-
----
-
-### 5. **Strategy Pattern**
-
-Defines a family of algorithms, encapsulates each one, and makes them interchangeable.
-
-**Implementation for User Behaviors:**
-- `Strategy` - Interface defining user-specific operations
-- `DeveloperStrategy` - Developer-specific visibility rules
-- `ReporterStrategy` - Reporter-specific visibility rules
-- `ManagerStrategy` - Manager-specific visibility rules
-
-```java
-public interface Strategy {
-    List<Ticket> getVisibleTickets(TicketTrackingSim sim, CommandInput input);
-    List<Developer> getVisibleDevs(TicketTrackingSim sim, CommandInput input);
-    List<Milestone> getVisibleMilestones(TicketTrackingSim sim, User user);
-    Map<Ticket, List<Action>> viewTicketHistory(TicketTrackingSim sim, User user);
-}
-```
-
-**Implementation for Search Filters:**
-- `Filter<SoughtObj>` - Generic filter interface
-- Various filter implementations in `search/engine/filters/impl/`
-
-```java
-public interface Filter<SoughtObj> {
-    boolean check(SoughtObj obj, CommandInput input, SearchContext context);
-    boolean isUserAllowed(final Role userRole);
-}
-```
-
-**Available Filters:**
-- `BusinessPriorityFilter`, `TypeFilter`, `ExpertiseAreaFilter`
-- `CreatedAtFilter`, `CreatedBeforeFilter`, `CreatedAfterFilter`
-- `KeywordsFilter`, `SeniorityFilter`
-- `PerformanceScoreAboveFilter`, `PerformanceScoreBelowFilter`
-- `AvailableForAssignmentFilter`
-
----
-
-### 6. **Observer Pattern**
-
-Defines a one-to-many dependency between objects for event notification.
-
-**Implementation:**
-- `Subject` - Interface for observable objects
-- `Observer` - Interface for observers
-- `Milestone` implements `Subject` - Notifies assigned developers
-- `User` implements `Observer` - Receives notifications
-
-```java
-public interface Subject {
-    void addObserver(Observer o);
-    void removeObserver(Observer o);
-    void notify(String status);
-}
-
-public interface Observer {
-    void update(String status);
-    void clearNotifications();
-}
-```
-
----
-
-### 7. **Template Method Pattern**
-
-Defines the skeleton of an algorithm, deferring some steps to subclasses.
-
-**Implementation:**
-- `MetricReport` - Abstract class with template method `generate()`
-- Concrete reports implement specific calculation logic
-
-```java
-public abstract class MetricReport implements Report {
-    public void generate(final TicketTrackingSim simulation) {
-        // Common algorithm structure
-        for (Ticket ticket : tickets) {
-            if (!checkTicket(ticket)) continue;
-            // Process ticket based on type
-            calculateScore(ticket);
-        }
-    }
-    
-    protected abstract boolean checkTicket(Ticket ticket);
-    protected abstract double calculateScore(Ticket ticket);
-}
-```
-
----
-
-## Features
-
-1. **Ticket Management**
-   - Create, assign, and track tickets
-   - Comment system with undo support
-   - Status management with history tracking
-
-2. **Milestone Tracking**
-   - Create milestones with due dates
-   - Track completion percentage
-   - Blocking milestone support
-
-3. **Notification System**
-   - Real-time notifications for developers
-   - Milestone updates and assignments
-
-4. **Advanced Search**
-   - Multi-filter support
-   - Role-based filter access
-   - Keyword search in titles and descriptions
-
-5. **Reporting & Metrics**
-   - Customer impact analysis
-   - Ticket risk assessment
-   - Resolution efficiency tracking
-   - App stability monitoring
-
-6. **Undo Operations**
-   - Undo ticket assignment
-   - Undo comments
-   - Undo status changes
-
----
-
-## Class Diagram Summary
-
-```
-┌─────────────────────────────────────────────────────────────────┐
-│                        TicketTrackingSim                         │
-│  (Central simulation managing users, tickets, milestones)        │
-└─────────────────────────────────────────────────────────────────┘
-        │                    │                    │
-        ▼                    ▼                    ▼
-┌───────────────┐   ┌───────────────┐   ┌───────────────┐
-│    Factory    │   │    Command    │   │ SearchEngine  │
-│   (creates)   │   │  (executes)   │   │  (filters)    │
-└───────────────┘   └───────────────┘   └───────────────┘
-        │                    │                    │
-        ▼                    ▼                    ▼
-┌───────────────┐   ┌───────────────┐   ┌───────────────┐
-│ Ticket/User   │   │  Validator    │   │    Filter     │
-│   (domain)    │   │   (chain)     │   │  (strategy)   │
-└───────────────┘   └───────────────┘   └───────────────┘
-```
-
----
-
-
+The codebase ended up being pretty easy to extend and maintain, which I think shows that the patterns were applied correctly.
